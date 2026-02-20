@@ -51,7 +51,7 @@ public class GooglePhotosUploadMediaAction {
         .properties(
             string(ALBUM_ID)
                 .label("Album ID")
-                .description("Identifier of the album where the media items are added.")
+                .description("Identifier of the album to be requested. Only albums created by your app will be listed.")
                 .options((OptionsFunction<String>) GooglePhotosUtils::getAlbumIdOptions)
                 .required(true),
             array(MEDIA)
@@ -73,7 +73,8 @@ public class GooglePhotosUploadMediaAction {
                 .minItems(1)
                 .required(true))
         .output(outputSchema(MEDIA_OUTPUT_PROPERTY))
-        .perform(GooglePhotosUploadMediaAction::perform);
+        .perform(GooglePhotosUploadMediaAction::perform)
+        .help("", "https://docs.bytechef.io/reference/components/google-photos_v1#upload-media");
 
     private GooglePhotosUploadMediaAction() {
     }

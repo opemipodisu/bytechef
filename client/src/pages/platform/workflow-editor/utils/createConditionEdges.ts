@@ -1,4 +1,4 @@
-import {EDGE_STYLES, TASK_DISPATCHER_NAMES} from '@/shared/constants';
+import {CHILDLESS_TASK_DISPATCHER_NAMES, EDGE_STYLES, TASK_DISPATCHER_NAMES} from '@/shared/constants';
 import {WorkflowTask} from '@/shared/middleware/platform/configuration';
 import {NodeDataType} from '@/shared/types';
 import {Edge, Node} from '@xyflow/react';
@@ -184,16 +184,18 @@ function connectSequentialTasks(branchSubtasks: WorkflowTask[]): Edge[] {
             const sourceTaskComponentName = task.name.split('_')[0];
 
             if (TASK_DISPATCHER_NAMES.includes(sourceTaskComponentName)) {
-                const edgeFromNestedConditionBottomGhostToNextSubtask = {
-                    id: `${sourceTaskNodeId}-condition-bottom-ghost=>${targetTaskNodeId}`,
-                    source: `${sourceTaskNodeId}-condition-bottom-ghost`,
-                    sourceHandle: `${sourceTaskNodeId}-condition-bottom-ghost-bottom`,
+                const nestedBottomGhostId = `${sourceTaskNodeId}-${sourceTaskComponentName}-bottom-ghost`;
+
+                const edgeFromNestedBottomGhostToNextSubtask = {
+                    id: `${nestedBottomGhostId}=>${targetTaskNodeId}`,
+                    source: nestedBottomGhostId,
+                    sourceHandle: `${nestedBottomGhostId}-bottom`,
                     style: EDGE_STYLES,
                     target: targetTaskNodeId,
                     type: 'workflow',
                 };
 
-                edges.push(edgeFromNestedConditionBottomGhostToNextSubtask);
+                edges.push(edgeFromNestedBottomGhostToNextSubtask);
 
                 return;
             }
@@ -231,7 +233,7 @@ function createBranchExitEdge(
 
         const lastTaskComponentName = lastTaskNodeId.split('_')[0];
 
-        if (lastTaskNode?.data.taskDispatcher && lastTaskComponentName !== 'loopBreak') {
+        if (lastTaskNode?.data.taskDispatcher && !CHILDLESS_TASK_DISPATCHER_NAMES.includes(lastTaskComponentName)) {
             const nestedBottomGhostId = `${lastTaskNodeId}-${lastTaskComponentName}-bottom-ghost`;
 
             if (nestedBottomGhostId) {

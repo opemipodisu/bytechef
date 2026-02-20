@@ -28,8 +28,8 @@ import static com.bytechef.component.one.simple.api.constants.OneSimpleAPIConsta
 import static com.bytechef.component.one.simple.api.constants.OneSimpleAPIConstants.FROM_VALUE;
 import static com.bytechef.component.one.simple.api.constants.OneSimpleAPIConstants.TO_CURRENCY;
 
-import com.bytechef.component.definition.ActionContext;
 import com.bytechef.component.definition.ComponentDsl.ModifiableActionDefinition;
+import com.bytechef.component.definition.Context;
 import com.bytechef.component.definition.Parameters;
 import com.bytechef.component.definition.TypeReference;
 
@@ -67,15 +67,14 @@ public class OneSimpleAPICurrencyConverterAction {
                         string(TO_CURRENCY),
                         number("to_value"),
                         string("to_exchange_rate"))))
+        .help("", "https://docs.bytechef.io/reference/components/one-simple-api_v1#currency-converter")
         .perform(OneSimpleAPICurrencyConverterAction::perform);
 
     private OneSimpleAPICurrencyConverterAction() {
     }
 
-    protected static Object perform(
-        Parameters inputParameters, Parameters connectionParameters, ActionContext actionContext) {
-
-        return actionContext.http(http -> http.get("/exchange_rate"))
+    public static Object perform(Parameters inputParameters, Parameters connectionParameters, Context context) {
+        return context.http(http -> http.get("/exchange_rate"))
             .queryParameters(
                 FROM_CURRENCY, inputParameters.getRequiredString(FROM_CURRENCY),
                 TO_CURRENCY, inputParameters.getRequiredString(TO_CURRENCY),

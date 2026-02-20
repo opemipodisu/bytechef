@@ -22,7 +22,11 @@ import jakarta.annotation.Generated;
 
 @Schema(name = "ConnectedUserProjectWorkflow", description = "A group of tasks that make one logical workflow.")
 @JsonTypeName("ConnectedUserProjectWorkflow")
+<<<<<<< HEAD
 @Generated(value = "org.openapitools.codegen.languages.SpringCodegen", date = "2026-01-02T08:44:56.374523+01:00[Europe/Zagreb]", comments = "Generator version: 7.18.0")
+=======
+@Generated(value = "org.openapitools.codegen.languages.SpringCodegen", date = "2026-02-12T08:42:40.890500807+01:00[Europe/Zagreb]", comments = "Generator version: 7.19.0")
+>>>>>>> upstream/master
 public class ConnectedUserProjectWorkflowModel {
 
   private @Nullable String description;
@@ -197,7 +201,7 @@ public class ConnectedUserProjectWorkflowModel {
    * Convert the given object to string with each line indented by 4 spaces
    * (except the first line).
    */
-  private String toIndentedString(Object o) {
+  private String toIndentedString(@Nullable Object o) {
     if (o == null) {
       return "null";
     }

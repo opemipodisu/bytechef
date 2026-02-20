@@ -16,18 +16,23 @@
 
 package com.bytechef.platform.webhook.executor;
 
+import com.bytechef.atlas.coordinator.event.TaskExecutionCompleteEvent;
 import com.bytechef.atlas.execution.domain.Job;
+import com.bytechef.atlas.execution.domain.TaskExecution;
 import com.bytechef.atlas.execution.dto.JobParametersDTO;
 import com.bytechef.atlas.file.storage.TaskFileStorage;
 import com.bytechef.commons.util.MapUtils;
 import com.bytechef.component.definition.HttpStatus;
 import com.bytechef.component.definition.TriggerDefinition.WebhookValidateResponse;
+import com.bytechef.file.storage.domain.FileEntry;
 import com.bytechef.platform.component.trigger.TriggerOutput;
 import com.bytechef.platform.component.trigger.WebhookRequest;
 import com.bytechef.platform.configuration.accessor.JobPrincipalAccessor;
 import com.bytechef.platform.configuration.accessor.JobPrincipalAccessorRegistry;
 import com.bytechef.platform.job.sync.SseStreamBridge;
 import com.bytechef.platform.job.sync.executor.JobSyncExecutor;
+import com.bytechef.platform.webhook.executor.SseStreamBridgeRegistry.Registration;
+import com.bytechef.platform.webhook.executor.constant.WebhookConstants;
 import com.bytechef.platform.workflow.WorkflowExecutionId;
 import com.bytechef.platform.workflow.coordinator.event.TriggerWebhookEvent;
 import com.bytechef.platform.workflow.coordinator.event.TriggerWebhookEvent.WebhookParameters;
@@ -39,7 +44,11 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.atomic.AtomicReference;
+import org.apache.commons.lang3.Validate;
 import org.jspecify.annotations.Nullable;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.context.ApplicationEventPublisher;
 
 /**
@@ -47,25 +56,30 @@ import org.springframework.context.ApplicationEventPublisher;
  */
 public class WebhookWorkflowExecutorImpl implements WebhookWorkflowExecutor {
 
+    private static final Logger logger = LoggerFactory.getLogger(WebhookWorkflowExecutorImpl.class);
+
     private final ApplicationEventPublisher eventPublisher;
     private final JobPrincipalAccessorRegistry jobPrincipalAccessorRegistry;
-    private final PrincipalJobFacade principalJobFacade;
     private final JobSyncExecutor jobSyncExecutor;
-    private final WebhookWorkflowSyncExecutor webhookWorkflowSyncExecutor;
+    private final PrincipalJobFacade principalJobFacade;
+    private final SseStreamBridgeRegistry sseStreamBridgeRegistry;
     private final TaskFileStorage taskFileStorage;
+    private final WebhookWorkflowSyncExecutor webhookWorkflowSyncExecutor;
 
     @SuppressFBWarnings("EI")
     public WebhookWorkflowExecutorImpl(
         ApplicationEventPublisher eventPublisher, JobPrincipalAccessorRegistry jobPrincipalAccessorRegistry,
-        PrincipalJobFacade principalJobFacade, JobSyncExecutor jobSyncExecutor,
-        WebhookWorkflowSyncExecutor webhookWorkflowSyncExecutor, TaskFileStorage taskFileStorage) {
+        JobSyncExecutor jobSyncExecutor, PrincipalJobFacade principalJobFacade,
+        SseStreamBridgeRegistry sseStreamBridgeRegistry, WebhookWorkflowSyncExecutor webhookWorkflowSyncExecutor,
+        TaskFileStorage taskFileStorage) {
 
-        this.jobPrincipalAccessorRegistry = jobPrincipalAccessorRegistry;
-        this.principalJobFacade = principalJobFacade;
-        this.jobSyncExecutor = jobSyncExecutor;
         this.eventPublisher = eventPublisher;
-        this.webhookWorkflowSyncExecutor = webhookWorkflowSyncExecutor;
+        this.jobPrincipalAccessorRegistry = jobPrincipalAccessorRegistry;
+        this.jobSyncExecutor = jobSyncExecutor;
+        this.principalJobFacade = principalJobFacade;
+        this.sseStreamBridgeRegistry = sseStreamBridgeRegistry;
         this.taskFileStorage = taskFileStorage;
+        this.webhookWorkflowSyncExecutor = webhookWorkflowSyncExecutor;
     }
 
     @Override
@@ -92,23 +106,27 @@ public class WebhookWorkflowExecutorImpl implements WebhookWorkflowExecutor {
         inputs.put(workflowExecutionId.getTriggerName(), triggerOutput.value());
 
         long jobId = TenantContext.callWithTenantId(
-            workflowExecutionId.getTenantId(), () -> jobSyncExecutor.startJob(
-                new JobParametersDTO(workflowId, inputs),
-                jobParameters -> principalJobFacade.createSyncJob(
-                    jobParameters, workflowExecutionId.getJobPrincipalId(), workflowExecutionId.getType())));
+            workflowExecutionId.getTenantId(),
+            () -> principalJobFacade.createJob(
+                new JobParametersDTO(workflowId, inputs), workflowExecutionId.getJobPrincipalId(),
+                workflowExecutionId.getType()));
 
-        return CompletableFuture.runAsync(() -> {
-            AutoCloseable handle = jobSyncExecutor.addSseStreamBridge(jobId, sseStreamBridge);
+        Registration registration = sseStreamBridgeRegistry.register(jobId, sseStreamBridge);
 
-            sseStreamBridge.onEvent(Map.of("event", "start", "payload", Map.of("jobId", String.valueOf(jobId))));
+        sseStreamBridge.onEvent(Map.of("event", "start", "payload", Map.of("jobId", String.valueOf(jobId))));
 
-            TenantContext.runWithTenantId(workflowExecutionId.getTenantId(), () -> {
-                try {
-                    jobSyncExecutor.awaitJob(jobId, false);
-                } finally {
-                    handle.close();
+        CompletableFuture<Void> completion = registration.completion();
+
+        return completion.whenComplete((result, throwable) -> {
+            try {
+                AutoCloseable handle = registration.handle();
+
+                handle.close();
+            } catch (Exception exception) {
+                if (logger.isTraceEnabled()) {
+                    logger.trace(exception.getMessage(), exception);
                 }
-            });
+            }
         });
     }
 
@@ -125,24 +143,54 @@ public class WebhookWorkflowExecutorImpl implements WebhookWorkflowExecutor {
             List<Map<String, ?>> outputsList = new ArrayList<>();
 
             for (Object triggerOutputValue : triggerOutputValues) {
+                AtomicReference<Object> collectedWebhookResponse = new AtomicReference<>();
+
                 Job job = jobSyncExecutor.execute(
                     createJobParameters(workflowExecutionId, workflowId, inputMap, triggerOutputValue),
                     jobParameters -> principalJobFacade.createSyncJob(
                         jobParameters, workflowExecutionId.getJobPrincipalId(), workflowExecutionId.getType()),
-                    true);
+                    true,
+                    taskExecutionCompleteEvent -> collectWebhookResponse(
+                        taskExecutionCompleteEvent, collectedWebhookResponse));
+
+                Object webhookResponse = collectedWebhookResponse.get();
+
+                if (webhookResponse != null) {
+                    long jobId = Validate.notNull(job.getId(), "id");
+
+                    job.setOutputs(
+                        taskFileStorage.storeJobOutputs(
+                            jobId, Map.of(WebhookConstants.WEBHOOK_RESPONSE, webhookResponse)));
+                }
 
                 outputsList.add(taskFileStorage.readJobOutputs(job.getOutputs()));
             }
 
             outputs = outputsList;
         } else {
+            AtomicReference<@Nullable Object> collectedWebhookResponse = new AtomicReference<>();
+
             Job job = jobSyncExecutor.execute(
                 createJobParameters(workflowExecutionId, workflowId, inputMap, triggerOutput.value()),
                 jobParameters -> principalJobFacade.createSyncJob(
                     jobParameters, workflowExecutionId.getJobPrincipalId(), workflowExecutionId.getType()),
-                true);
+                true,
+                taskExecutionCompleteEvent -> collectWebhookResponse(
+                    taskExecutionCompleteEvent, collectedWebhookResponse));
 
-            outputs = job.getOutputs() == null ? null : taskFileStorage.readJobOutputs(job.getOutputs());
+            Object webhookResponse = collectedWebhookResponse.get();
+
+            if (webhookResponse != null) {
+                long jobId = Validate.notNull(job.getId(), "id");
+
+                job.setOutputs(
+                    taskFileStorage.storeJobOutputs(
+                        jobId, Map.of(WebhookConstants.WEBHOOK_RESPONSE, webhookResponse)));
+
+                outputs = taskFileStorage.readJobOutputs(job.getOutputs());
+            } else {
+                outputs = job.getOutputs() == null ? null : taskFileStorage.readJobOutputs(job.getOutputs());
+            }
         }
 
         return outputs;
@@ -166,6 +214,26 @@ public class WebhookWorkflowExecutorImpl implements WebhookWorkflowExecutor {
         WorkflowExecutionId workflowExecutionId, WebhookRequest webhookRequest) {
 
         return webhookWorkflowSyncExecutor.validateOnEnable(workflowExecutionId, webhookRequest);
+    }
+
+    private void collectWebhookResponse(
+        TaskExecutionCompleteEvent taskExecutionCompleteEvent, AtomicReference<Object> collectedWebhookResponse) {
+
+        TaskExecution taskExecution = taskExecutionCompleteEvent.getTaskExecution();
+
+        if (taskExecution == null) {
+            return;
+        }
+
+        Map<String, ?> metadata = taskExecution.getMetadata();
+
+        if (metadata.containsKey(WebhookConstants.WEBHOOK_RESPONSE)) {
+            FileEntry outputFileEntry = taskExecution.getOutput();
+
+            if (outputFileEntry != null) {
+                collectedWebhookResponse.set(taskFileStorage.readTaskExecutionOutput(outputFileEntry));
+            }
+        }
     }
 
     @SuppressWarnings("unchecked")

@@ -23,7 +23,11 @@ import jakarta.annotation.Generated;
  */
 
 @JsonTypeName("Input")
+<<<<<<< HEAD
 @Generated(value = "org.openapitools.codegen.languages.SpringCodegen", date = "2026-01-02T08:44:56.374523+01:00[Europe/Zagreb]", comments = "Generator version: 7.18.0")
+=======
+@Generated(value = "org.openapitools.codegen.languages.SpringCodegen", date = "2026-02-12T08:42:40.890500807+01:00[Europe/Zagreb]", comments = "Generator version: 7.19.0")
+>>>>>>> upstream/master
 public class InputModel {
 
   private @Nullable String label;
@@ -162,7 +166,7 @@ public class InputModel {
    * Convert the given object to string with each line indented by 4 spaces
    * (except the first line).
    */
-  private String toIndentedString(Object o) {
+  private String toIndentedString(@Nullable Object o) {
     if (o == null) {
       return "null";
     }

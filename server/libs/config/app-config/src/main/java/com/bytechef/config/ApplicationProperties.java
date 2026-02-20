@@ -364,6 +364,15 @@ public class ApplicationProperties {
      */
     public static class Ai {
 
+<<<<<<< HEAD
+=======
+        private Anthropic anthropic = new Anthropic();
+        private Copilot copilot = new Copilot();
+        private Firecrawl firecrawl = new Firecrawl();
+        private KnowledgeBase knowledgeBase = new KnowledgeBase();
+        private Mcp mcp = new Mcp();
+        private OpenAi openAi = new OpenAi();
+>>>>>>> upstream/master
         private Provider provider = new Provider();
         private Copilot copilot = new Copilot();
 
@@ -371,6 +380,25 @@ public class ApplicationProperties {
             return copilot;
         }
 
+<<<<<<< HEAD
+=======
+        public Firecrawl getFirecrawl() {
+            return firecrawl;
+        }
+
+        public KnowledgeBase getKnowledgeBase() {
+            return knowledgeBase;
+        }
+
+        public Mcp getMcp() {
+            return mcp;
+        }
+
+        public OpenAi getOpenAi() {
+            return openAi;
+        }
+
+>>>>>>> upstream/master
         public Provider getProvider() {
             return provider;
         }
@@ -379,6 +407,25 @@ public class ApplicationProperties {
             this.copilot = copilot;
         }
 
+<<<<<<< HEAD
+=======
+        public void setFirecrawl(Firecrawl firecrawl) {
+            this.firecrawl = firecrawl;
+        }
+
+        public void setKnowledgeBase(KnowledgeBase knowledgeBase) {
+            this.knowledgeBase = knowledgeBase;
+        }
+
+        public void setMcp(Mcp mcp) {
+            this.mcp = mcp;
+        }
+
+        public void setOpenAi(OpenAi openAi) {
+            this.openAi = openAi;
+        }
+
+>>>>>>> upstream/master
         public void setProvider(Provider provider) {
             this.provider = provider;
         }
@@ -445,8 +492,105 @@ public class ApplicationProperties {
                     return apiKey;
                 }
 
+<<<<<<< HEAD
                 public Chat getChat() {
                     return chat;
+=======
+                public void setProvider(Ai.Vectorstore.Provider provider) {
+                    this.provider = provider;
+                }
+            }
+        }
+
+        /**
+         * Firecrawl web scraping service configuration.
+         */
+        public static class Firecrawl {
+
+            /** Firecrawl API key */
+            private String apiKey;
+
+            /** Firecrawl API base URL */
+            private String baseUrl = "https://api.firecrawl.dev/v2";
+
+            /** Whether Firecrawl is enabled */
+            private boolean enabled;
+
+            public String getApiKey() {
+                return apiKey;
+            }
+
+            public void setApiKey(String apiKey) {
+                this.apiKey = apiKey;
+            }
+
+            public String getBaseUrl() {
+                return baseUrl;
+            }
+
+            public void setBaseUrl(String baseUrl) {
+                this.baseUrl = baseUrl;
+            }
+
+            public boolean isEnabled() {
+                return enabled;
+            }
+
+            public void setEnabled(boolean enabled) {
+                this.enabled = enabled;
+            }
+        }
+
+        /**
+         * Knowledge base AI configuration.
+         */
+        public static class KnowledgeBase {
+
+            /** Whether knowledge base AI features are enabled */
+            private boolean enabled;
+
+            /** Embedding model configuration for knowledge base */
+            private Embedding embedding = new Embedding();
+
+            /** Vector store configuration for knowledge base */
+            private Vectorstore vectorstore = new Vectorstore();
+
+            public boolean isEnabled() {
+                return enabled;
+            }
+
+            public void setEnabled(boolean enabled) {
+                this.enabled = enabled;
+            }
+
+            public Embedding getEmbedding() {
+                return embedding;
+            }
+
+            public void setEmbedding(Embedding embedding) {
+                this.embedding = embedding;
+            }
+
+            public Vectorstore getVectorstore() {
+                return vectorstore;
+            }
+
+            public void setVectorstore(Vectorstore vectorstore) {
+                this.vectorstore = vectorstore;
+            }
+
+            /**
+             * Knowledge base embedding configuration.
+             */
+            public static class Embedding {
+
+                /**
+                 * Embedding provider for knowledge base.
+                 */
+                public enum Provider {
+                    /** OpenAI embedding provider */
+                    OPENAI
+>>>>>>> upstream/master
                 }
 
                 public void setApiKey(String apiKey) {
@@ -1934,7 +2078,21 @@ public class ApplicationProperties {
 
         private String contentSecurityPolicy;
         private RememberMe rememberMe = new RememberMe();
+<<<<<<< HEAD
+=======
+
+        /** Enterprise SSO (OIDC + SAML) configuration */
+        private Sso sso = new Sso();
+
+        /** Social login (OAuth2) configuration */
+        private SocialLogin socialLogin = new SocialLogin();
+
+        /** System user credentials configuration */
+>>>>>>> upstream/master
         private System system = new System();
+
+        /** Two-factor authentication configuration */
+        private TwoFactorAuthentication twoFactorAuthentication = new TwoFactorAuthentication();
 
         public String getContentSecurityPolicy() {
             return contentSecurityPolicy;
@@ -1952,12 +2110,39 @@ public class ApplicationProperties {
             this.rememberMe = rememberMe;
         }
 
+<<<<<<< HEAD
+=======
+        public Sso getSso() {
+            return sso;
+        }
+
+        public void setSso(Sso sso) {
+            this.sso = sso;
+        }
+
+        public SocialLogin getSocialLogin() {
+            return socialLogin;
+        }
+
+        public void setSocialLogin(SocialLogin socialLogin) {
+            this.socialLogin = socialLogin;
+        }
+
+>>>>>>> upstream/master
         public System getSystem() {
             return system;
         }
 
         public void setSystem(System system) {
             this.system = system;
+        }
+
+        public TwoFactorAuthentication getTwoFactorAuthentication() {
+            return twoFactorAuthentication;
+        }
+
+        public void setTwoFactorAuthentication(TwoFactorAuthentication twoFactorAuthentication) {
+            this.twoFactorAuthentication = twoFactorAuthentication;
         }
 
         /**
@@ -1977,7 +2162,28 @@ public class ApplicationProperties {
         }
 
         /**
+<<<<<<< HEAD
          * System properties.
+=======
+         * Enterprise SSO (OIDC + SAML) configuration.
+         */
+        public static class Sso {
+
+            /** Whether enterprise SSO is enabled */
+            private boolean enabled;
+
+            public boolean isEnabled() {
+                return enabled;
+            }
+
+            public void setEnabled(boolean enabled) {
+                this.enabled = enabled;
+            }
+        }
+
+        /**
+         * System user credentials for internal operations.
+>>>>>>> upstream/master
          */
         public static class System {
 

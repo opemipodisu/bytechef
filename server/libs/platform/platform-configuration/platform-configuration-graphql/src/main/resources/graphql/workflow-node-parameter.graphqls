@@ -1,0 +1,13 @@
+extend type Query {
+    clusterElementMissingRequiredProperties(
+        workflowId: String!
+        workflowNodeName: String!
+        clusterElementType: String!
+        clusterElementWorkflowNodeName: String!
+    ): [String!]!
+
+    workflowNodeMissingRequiredProperties(
+        workflowId: String!
+        workflowNodeName: String!
+    ): [String!]!
+}

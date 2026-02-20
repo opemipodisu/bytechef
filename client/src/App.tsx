@@ -1,5 +1,6 @@
 import {Toaster} from '@/components/ui/toaster';
 import useFetchInterceptor from '@/config/useFetchInterceptor';
+import {useUserGuiding} from '@/hooks/useUserGuiding';
 import {PlatformType, usePlatformTypeStore} from '@/pages/home/stores/usePlatformTypeStore';
 import CopilotPanel from '@/shared/components/copilot/CopilotPanel';
 import {useCopilotStore} from '@/shared/components/copilot/stores/useCopilotStore';
@@ -75,6 +76,10 @@ const automationNavigation: NavigationType[] = [
     },
     {href: '/automation/connections', icon: Link2Icon, name: 'Connections'},
     {href: '/automation/chat', icon: MessageCircleMoreIcon, name: 'Workflow Chat'},
+<<<<<<< HEAD
+=======
+    {href: '/automation/approval-tasks', icon: CircleIcon, name: 'Approval Tasks'},
+>>>>>>> upstream/master
 ];
 
 const embeddedNavigation: NavigationType[] = [
@@ -118,10 +123,11 @@ const platformNavigation = [
 function App() {
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-    const {ai, edition} = useApplicationInfoStore(
+    const {ai, edition, knowledgeBaseEnabled} = useApplicationInfoStore(
         useShallow((state) => ({
             ai: state.ai,
             edition: state.application?.edition,
+            knowledgeBaseEnabled: state.knowledgeBase.enabled,
         }))
     );
     const {
@@ -148,9 +154,15 @@ function App() {
     const helpHub = useHelpHub();
     const location = useLocation();
     const queryClient = useQueryClient();
+    const userGuiding = useUserGuiding();
 
     useFetchInterceptor();
 
+<<<<<<< HEAD
+=======
+    const ff_298 = useFeatureFlagsStore()('ff-298');
+    const ff_732 = useFeatureFlagsStore()('ff-732');
+>>>>>>> upstream/master
     const ff_1023 = useFeatureFlagsStore()('ff-1023');
     const ff_1779 = useFeatureFlagsStore()('ff-1779');
     const ff_2445 = useFeatureFlagsStore()('ff-2445');
@@ -178,6 +190,21 @@ function App() {
             return ff_2311 || ff_2894;
         }
 
+<<<<<<< HEAD
+=======
+        if (navItem.href === '/automation/datatables') {
+            return ff_3955;
+        }
+
+        if (navItem.href === '/automation/knowledge-bases') {
+            return ff_4000 && knowledgeBaseEnabled;
+        }
+
+        if (navItem.href === '/automation/approval-tasks') {
+            return ff_732;
+        }
+
+>>>>>>> upstream/master
         return true;
     });
 
@@ -208,8 +235,12 @@ function App() {
         if (account) {
             helpHub.boot(account);
             helpHub.addRouter();
+
+            if (ff_298) {
+                userGuiding.identify(account);
+            }
         }
-    }, [account, helpHub]);
+    }, [account, ff_298, helpHub, userGuiding]);
 
     useEffect(() => {
         document.title =
@@ -221,8 +252,15 @@ function App() {
     useEffect(() => {
         if (!authenticated) {
             analytics.reset();
+
             helpHub.shutdown();
+
+            if (ff_298) {
+                userGuiding.shutdown();
+            }
+
             resetAuthentication();
+
             queryClient.resetQueries();
         }
         // eslint-disable-next-line react-hooks/exhaustive-deps

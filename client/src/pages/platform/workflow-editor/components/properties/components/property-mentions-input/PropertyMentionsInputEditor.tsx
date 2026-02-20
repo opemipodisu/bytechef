@@ -1,5 +1,6 @@
 import Button from '@/components/Button/Button';
 import {getClusterElementByName} from '@/pages/platform/cluster-element-editor/utils/clusterElementsUtils';
+import {canInsertMentionForProperty} from '@/pages/platform/workflow-editor/components/datapills/DataPill';
 import PropertyMentionsInputBubbleMenu from '@/pages/platform/workflow-editor/components/properties/components/property-mentions-input/PropertyMentionsInputBubbleMenu';
 import {getSuggestionOptions} from '@/pages/platform/workflow-editor/components/properties/components/property-mentions-input/propertyMentionsInputEditorSuggestionOptions';
 import {useWorkflowEditor} from '@/pages/platform/workflow-editor/providers/workflowEditorProvider';
@@ -19,7 +20,7 @@ import {
     Workflow,
 } from '@/shared/middleware/platform/configuration';
 import {TYPE_ICONS} from '@/shared/typeIcons';
-import {ClusterElementItemType, DataPillType} from '@/shared/types';
+import {ClusterElementItemType, DataPillDragPayloadType, DataPillType} from '@/shared/types';
 import {Extension, mergeAttributes} from '@tiptap/core';
 import Document from '@tiptap/extension-document';
 import {Mention} from '@tiptap/extension-mention';
@@ -57,11 +58,13 @@ interface PropertyMentionsInputEditorProps {
     path?: string;
     onChange?: (value: string) => void;
     onFocus?: (editor: Editor) => void;
+    onValueChange?: (value: string | number) => void;
     placeholder?: string;
     setIsFormulaMode?: (isFormulaMode: boolean) => void;
     taskDispatcherDefinitions: TaskDispatcherDefinitionBasic[];
     type: string;
     value?: string | number;
+    validateBeforeSave?: (value: string | number) => boolean;
     workflow: Workflow;
 }
 
@@ -79,11 +82,13 @@ const PropertyMentionsInputEditor = forwardRef<Editor, PropertyMentionsInputEdit
             labelId,
             onChange,
             onFocus,
+            onValueChange,
             path,
             placeholder,
             setIsFormulaMode,
             taskDispatcherDefinitions,
             type,
+            validateBeforeSave,
             value,
             workflow,
         },
@@ -127,6 +132,7 @@ const PropertyMentionsInputEditor = forwardRef<Editor, PropertyMentionsInputEdit
         );
 
         const {updateClusterElementParameterMutation, updateWorkflowNodeParameterMutation} = useWorkflowEditor();
+
         const {rootClusterElementNodeData} = useWorkflowEditorStore(
             useShallow((state) => ({
                 rootClusterElementNodeData: state.rootClusterElementNodeData,
@@ -274,6 +280,10 @@ const PropertyMentionsInputEditor = forwardRef<Editor, PropertyMentionsInputEdit
                 return;
             }
 
+            if (validateBeforeSave && !validateBeforeSave(editorValue)) {
+                return;
+            }
+
             const workflowId = workflow.id as string;
 
             let transformedValue: string | number | null = editorValue;
@@ -391,11 +401,15 @@ const PropertyMentionsInputEditor = forwardRef<Editor, PropertyMentionsInputEdit
                     onChange(value);
                 }
 
+                if (onValueChange) {
+                    onValueChange(value);
+                }
+
                 const propertyMentions = value.match(/property-mention/g);
 
                 setMentionOccurences(propertyMentions?.length || 0);
             },
-            [editorValue, onChange, saveMentionInputValue]
+            [editorValue, onChange, onValueChange, saveMentionInputValue]
         );
 
         const getContent = useCallback((value?: string) => {
@@ -441,6 +455,66 @@ const PropertyMentionsInputEditor = forwardRef<Editor, PropertyMentionsInputEdit
             }
         }, []);
 
+        const editorRef = useRef<Editor | null>(null);
+
+        const handleDrop = useCallback(
+            (view: EditorView, event: DragEvent, _slice: unknown, moved: boolean): boolean => {
+                if (moved) {
+                    return false;
+                }
+
+                if (isFromAi) {
+                    return false;
+                }
+
+                const rawPayload = event.dataTransfer?.getData('application/bytechef-datapill');
+
+                if (!rawPayload) {
+                    return false;
+                }
+
+                event.preventDefault();
+
+                let payload: DataPillDragPayloadType;
+
+                try {
+                    payload = JSON.parse(rawPayload);
+                } catch {
+                    return false;
+                }
+
+                if (!payload?.mentionId) {
+                    return false;
+                }
+
+                const attributes = view.props.attributes as Record<string, string>;
+                const parameters = currentComponent?.parameters || {};
+
+                if (!canInsertMentionForProperty(attributes.type, parameters, attributes.path)) {
+                    return true;
+                }
+
+                const coordinates = view.posAtCoords({
+                    left: event.clientX,
+                    top: event.clientY,
+                });
+
+                const insertPosition = coordinates?.pos ?? view.state.doc.content.size;
+
+                editorRef.current
+                    ?.chain()
+                    .insertContentAt(insertPosition, {
+                        attrs: {id: payload.mentionId},
+                        type: 'mention',
+                    })
+                    .focus()
+                    .run();
+
+                return true;
+            },
+            [currentComponent?.parameters, isFromAi]
+        );
+
         const editor = useEditor({
             coreExtensionOptions: {
                 clipboardTextSerializer: {
@@ -462,6 +536,7 @@ const PropertyMentionsInputEditor = forwardRef<Editor, PropertyMentionsInputEdit
                     type: type ?? '',
                 },
                 handleClick: (view, pos) => moveCursorToEnd(view, pos),
+                handleDrop,
                 handleKeyPress: (editor: EditorView, event: KeyboardEvent) => {
                     const isEditorEmpty = editor.state.doc.textContent.length === 0;
 
@@ -498,6 +573,10 @@ const PropertyMentionsInputEditor = forwardRef<Editor, PropertyMentionsInputEdit
         );
 
         // Sync ref when editor changes - handle both callback and object refs
+        useEffect(() => {
+            editorRef.current = editor;
+        }, [editor]);
+
         useEffect(() => {
             if (!ref) {
                 return;

@@ -2434,9 +2434,9 @@ components:
         clientId:
           type: "string"
         scopes:
-          type: "array"
-          items:
-            type: "string"
+          type: "object"
+          additionalProperties:
+            type: "boolean"
     OAuth2Properties:
       properties:
         redirectUri:
@@ -3095,6 +3095,8 @@ components:
       properties:
         actionDefinition:
           $ref: '#/components/schemas/ActionDefinitionBasic'
+        clusterElementDefinition:
+          $ref: '#/components/schemas/ClusterElementDefinitionBasic'
         outputResponse:
           $ref: "#/components/schemas/OutputResponse"
         taskDispatcherDefinition:

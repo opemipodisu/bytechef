@@ -21,11 +21,13 @@ import com.bytechef.atlas.configuration.service.WorkflowService;
 import com.bytechef.commons.util.CollectionUtils;
 import com.bytechef.error.ExecutionError;
 import com.bytechef.evaluator.Evaluator;
+import com.bytechef.exception.ConfigurationException;
 import com.bytechef.platform.component.trigger.WebhookRequest;
 import com.bytechef.platform.configuration.accessor.JobPrincipalAccessor;
 import com.bytechef.platform.configuration.accessor.JobPrincipalAccessorRegistry;
 import com.bytechef.platform.configuration.domain.WorkflowTrigger;
 import com.bytechef.platform.file.storage.TriggerFileStorage;
+import com.bytechef.platform.scheduler.TriggerScheduler;
 import com.bytechef.platform.workflow.WorkflowExecutionId;
 import com.bytechef.platform.workflow.coordinator.event.ApplicationEvent;
 import com.bytechef.platform.workflow.coordinator.event.ErrorEvent;
@@ -71,6 +73,7 @@ public class TriggerCoordinator {
     private final TriggerDispatcher triggerDispatcher;
     private final TriggerExecutionService triggerExecutionService;
     private final TriggerFileStorage triggerFileStorage;
+    private final TriggerScheduler triggerScheduler;
     private final TriggerStateService triggerStateService;
     private final WorkflowService workflowService;
 
@@ -80,8 +83,8 @@ public class TriggerCoordinator {
         Evaluator evaluator, ApplicationEventPublisher eventPublisher,
         JobPrincipalAccessorRegistry jobPrincipalAccessorRegistry, TriggerCompletionHandler triggerCompletionHandler,
         TriggerDispatcher triggerDispatcher, TriggerExecutionService triggerExecutionService,
-        TriggerFileStorage triggerFileStorage, TriggerStateService triggerStateService,
-        WorkflowService workflowService) {
+        TriggerFileStorage triggerFileStorage, TriggerScheduler triggerScheduler,
+        TriggerStateService triggerStateService, WorkflowService workflowService) {
 
         this.applicationEventListeners = applicationEventListeners;
         this.errorEventListeners = errorEventListeners;
@@ -92,6 +95,7 @@ public class TriggerCoordinator {
         this.triggerDispatcher = triggerDispatcher;
         this.triggerExecutionService = triggerExecutionService;
         this.triggerFileStorage = triggerFileStorage;
+        this.triggerScheduler = triggerScheduler;
         this.triggerStateService = triggerStateService;
         this.workflowService = workflowService;
     }
@@ -144,20 +148,28 @@ public class TriggerCoordinator {
         WorkflowExecutionId workflowExecutionId = triggerListenerEvent.getWorkflowExecutionId();
 
         TenantContext.runWithTenantId(workflowExecutionId.getTenantId(), () -> {
-            TriggerExecution triggerExecution = TriggerExecution.builder()
-                .startDate(triggerListenerEvent.getExecutionDate())
-                .endDate(triggerListenerEvent.getExecutionDate())
-                .workflowExecutionId(workflowExecutionId)
-                .workflowTrigger(getWorkflowTrigger(workflowExecutionId))
-                .build();
+            try {
+                TriggerExecution triggerExecution = TriggerExecution.builder()
+                    .startDate(triggerListenerEvent.getExecutionDate())
+                    .endDate(triggerListenerEvent.getExecutionDate())
+                    .workflowExecutionId(workflowExecutionId)
+                    .workflowTrigger(getWorkflowTrigger(workflowExecutionId))
+                    .build();
 
-            triggerExecution = triggerExecutionService.create(triggerExecution);
+                triggerExecution = triggerExecutionService.create(triggerExecution);
 
-            triggerExecution.setOutput(
-                triggerFileStorage.storeTriggerExecutionOutput(
-                    Validate.notNull(triggerExecution.getId(), "id"), triggerListenerEvent.getOutput()));
+                triggerExecution.setOutput(
+                    triggerFileStorage.storeTriggerExecutionOutput(
+                        Validate.notNull(triggerExecution.getId(), "id"), triggerListenerEvent.getOutput()));
 
-            handleTriggerExecutionCompletion(triggerExecution);
+                handleTriggerExecutionCompletion(triggerExecution);
+            } catch (IllegalArgumentException | ConfigurationException exception) {
+                logger.warn(
+                    "Cancelling orphaned schedule trigger for workflowExecutionId='{}': {}",
+                    workflowExecutionId, exception.getMessage());
+
+                triggerScheduler.cancelScheduleTrigger(workflowExecutionId.toString());
+            }
         });
     }
 
@@ -176,18 +188,26 @@ public class TriggerCoordinator {
         WorkflowExecutionId workflowExecutionId = triggerPollEvent.getWorkflowExecutionId();
 
         TenantContext.runWithTenantId(workflowExecutionId.getTenantId(), () -> {
-            TriggerExecution triggerExecution = TriggerExecution.builder()
-                .workflowExecutionId(workflowExecutionId)
-                .workflowTrigger(getWorkflowTrigger(workflowExecutionId))
-                .build();
+            try {
+                TriggerExecution triggerExecution = TriggerExecution.builder()
+                    .workflowExecutionId(workflowExecutionId)
+                    .workflowTrigger(getWorkflowTrigger(workflowExecutionId))
+                    .build();
 
-            dispatch(triggerExecution);
+                dispatch(triggerExecution);
 
-            if (logger.isDebugEnabled()) {
-                logger.debug(
-                    "Poll trigger id={}, type='{}', name='{}', workflowExecutionId='{}' dispatched",
-                    triggerExecution.getId(), triggerExecution.getType(), triggerExecution.getName(),
-                    triggerExecution.getWorkflowExecutionId());
+                if (logger.isDebugEnabled()) {
+                    logger.debug(
+                        "Poll trigger id={}, type='{}', name='{}', workflowExecutionId='{}' dispatched",
+                        triggerExecution.getId(), triggerExecution.getType(), triggerExecution.getName(),
+                        triggerExecution.getWorkflowExecutionId());
+                }
+            } catch (IllegalArgumentException | ConfigurationException exception) {
+                logger.warn(
+                    "Cancelling orphaned polling trigger for workflowExecutionId='{}': {}",
+                    workflowExecutionId, exception.getMessage());
+
+                triggerScheduler.cancelPollingTrigger(workflowExecutionId.toString());
             }
         });
     }
@@ -205,19 +225,27 @@ public class TriggerCoordinator {
         WorkflowExecutionId workflowExecutionId = triggerWebhookEvent.getWorkflowExecutionId();
 
         TenantContext.runWithTenantId(workflowExecutionId.getTenantId(), () -> {
-            TriggerExecution triggerExecution = TriggerExecution.builder()
-                .metadata(Map.of(WebhookRequest.WEBHOOK_REQUEST, triggerWebhookEvent.getWebhookRequest()))
-                .workflowExecutionId(workflowExecutionId)
-                .workflowTrigger(getWorkflowTrigger(workflowExecutionId))
-                .build();
+            try {
+                TriggerExecution triggerExecution = TriggerExecution.builder()
+                    .metadata(Map.of(WebhookRequest.WEBHOOK_REQUEST, triggerWebhookEvent.getWebhookRequest()))
+                    .workflowExecutionId(workflowExecutionId)
+                    .workflowTrigger(getWorkflowTrigger(workflowExecutionId))
+                    .build();
 
-            dispatch(triggerExecution);
+                dispatch(triggerExecution);
 
-            if (logger.isDebugEnabled()) {
-                logger.debug(
-                    "Webhook trigger id={}, type='{}', name='{}', workflowExecutionId='{}' dispatched",
-                    triggerExecution.getId(), triggerExecution.getType(), triggerExecution.getName(),
-                    triggerExecution.getWorkflowExecutionId());
+                if (logger.isDebugEnabled()) {
+                    logger.debug(
+                        "Webhook trigger id={}, type='{}', name='{}', workflowExecutionId='{}' dispatched",
+                        triggerExecution.getId(), triggerExecution.getType(), triggerExecution.getName(),
+                        triggerExecution.getWorkflowExecutionId());
+                }
+            } catch (IllegalArgumentException | ConfigurationException exception) {
+                logger.warn(
+                    "Cancelling orphaned dynamic webhook trigger refresh for workflowExecutionId='{}': {}",
+                    workflowExecutionId, exception.getMessage());
+
+                triggerScheduler.cancelDynamicWebhookTriggerRefresh(workflowExecutionId.toString());
             }
         });
     }

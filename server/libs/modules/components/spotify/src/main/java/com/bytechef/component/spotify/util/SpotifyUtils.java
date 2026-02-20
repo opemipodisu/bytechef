@@ -20,7 +20,6 @@ import static com.bytechef.component.definition.ComponentDsl.option;
 import static com.bytechef.component.spotify.constant.SpotifyConstants.ID;
 import static com.bytechef.component.spotify.constant.SpotifyConstants.NAME;
 
-import com.bytechef.component.definition.ActionContext;
 import com.bytechef.component.definition.Context;
 import com.bytechef.component.definition.Context.Http;
 import com.bytechef.component.definition.Option;
@@ -38,8 +37,8 @@ public class SpotifyUtils extends AbstractSpotifyUtils {
     private SpotifyUtils() {
     }
 
-    public static String getCurrentUserId(ActionContext actionContext) {
-        Map<String, Object> body = actionContext
+    public static String getCurrentUserId(Context context) {
+        Map<String, Object> body = context
             .http(http -> http.get("/me"))
             .configuration(Http.responseType(Http.ResponseType.JSON))
             .execute()
@@ -61,6 +60,29 @@ public class SpotifyUtils extends AbstractSpotifyUtils {
         List<Option<String>> options = new ArrayList<>();
 
         if (body.get("items") instanceof List<?> list) {
+            for (Object o : list) {
+                if (o instanceof Map<?, ?> map) {
+                    options.add(option((String) map.get(NAME), (String) map.get(ID)));
+                }
+            }
+        }
+
+        return options;
+    }
+
+    public static List<Option<String>> getDeviceIdOptions(
+        Parameters inputParameters, Parameters connectionParameters, Map<String, String> lookupDependsOnPaths,
+        String searchText, Context context) {
+
+        Map<String, Object> body = context
+            .http(http -> http.get("/me/player/devices"))
+            .configuration(Http.responseType(Http.ResponseType.JSON))
+            .execute()
+            .getBody(new TypeReference<>() {});
+
+        List<Option<String>> options = new ArrayList<>();
+
+        if (body.get("devices") instanceof List<?> list) {
             for (Object o : list) {
                 if (o instanceof Map<?, ?> map) {
                     options.add(option((String) map.get(NAME), (String) map.get(ID)));

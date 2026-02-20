@@ -17,7 +17,11 @@
 package com.bytechef.ai.mcp.tool.automation.impl;
 
 import com.bytechef.ai.mcp.tool.automation.api.ProjectTools;
+<<<<<<< HEAD:server/libs/ai/mcp/mcp-tool/mcp-tool-automation/src/main/java/com/bytechef/ai/mcp/tool/automation/impl/ReadProjectToolsImpl.java
 import com.bytechef.ai.mcp.tool.automation.api.ReadProjectTools;
+=======
+import com.bytechef.ai.mcp.tool.config.ConditionalOnAiEnabled;
+>>>>>>> upstream/master:server/libs/ai/mcp/mcp-tool/mcp-tool-automation-impl/src/main/java/com/bytechef/ai/mcp/tool/automation/impl/ReadProjectToolsImpl.java
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import java.util.List;
 import org.springframework.ai.tool.annotation.Tool;
@@ -26,7 +30,14 @@ import org.springframework.ai.tool.annotation.ToolParam;
 /**
  * @author Marko Kriskovic
  */
+<<<<<<< HEAD:server/libs/ai/mcp/mcp-tool/mcp-tool-automation/src/main/java/com/bytechef/ai/mcp/tool/automation/impl/ReadProjectToolsImpl.java
 public class ReadProjectToolsImpl implements ReadProjectTools {
+=======
+@Component
+@ConditionalOnAiEnabled
+public class ReadProjectToolsImpl {
+
+>>>>>>> upstream/master:server/libs/ai/mcp/mcp-tool/mcp-tool-automation-impl/src/main/java/com/bytechef/ai/mcp/tool/automation/impl/ReadProjectToolsImpl.java
     private final ProjectTools delegate;
 
     @SuppressFBWarnings("EI")
@@ -34,14 +45,12 @@ public class ReadProjectToolsImpl implements ReadProjectTools {
         this.delegate = projectTools;
     }
 
-    @Override
     @Tool(
         description = "List all projects in ByteChef. Returns a list of projects with their basic information including id, name, description, and status.")
     public List<ProjectToolsImpl.ProjectInfo> listProjects() {
         return delegate.listProjects();
     }
 
-    @Override
     @Tool(
         description = "Get comprehensive information about a specific project. Returns detailed project information including id, name, description, status, versions, and metadata.")
     public ProjectToolsImpl.ProjectDetailInfo getProject(
@@ -49,7 +58,6 @@ public class ReadProjectToolsImpl implements ReadProjectTools {
         return delegate.getProject(projectId);
     }
 
-    @Override
     @Tool(
         description = "Full-text search across all projects. Returns a list of projects matching the search query in name or description.")
     public List<ProjectToolsImpl.ProjectInfo> searchProjects(
@@ -57,7 +65,6 @@ public class ReadProjectToolsImpl implements ReadProjectTools {
         return delegate.searchProjects(query);
     }
 
-    @Override
     @Tool(
         description = "Get project deployment and execution status. Returns detailed status information including deployment environments and their states.")
     public ProjectToolsImpl.ProjectStatusInfo getProjectStatus(

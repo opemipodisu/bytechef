@@ -27,7 +27,7 @@ import static com.bytechef.component.one.simple.api.constants.OneSimpleAPIConsta
 import static com.bytechef.component.one.simple.api.constants.OneSimpleAPIConstants.TITLE;
 import static com.bytechef.component.one.simple.api.constants.OneSimpleAPIConstants.URL;
 
-import com.bytechef.component.definition.ActionContext;
+import com.bytechef.component.definition.Context;
 import com.bytechef.component.definition.Parameters;
 import com.bytechef.component.definition.TypeReference;
 
@@ -66,15 +66,14 @@ public class OneSimpleAPIWebPageInformationAction {
                                 string("image"),
                                 string(DESCRIPTION),
                                 string("type")))))
+        .help("", "https://docs.bytechef.io/reference/components/one-simple-api_v1#web-page-information")
         .perform(OneSimpleAPIWebPageInformationAction::perform);
 
     private OneSimpleAPIWebPageInformationAction() {
     }
 
-    protected static Object perform(
-        Parameters inputParameters, Parameters connectionParameters, ActionContext actionContext) {
-
-        return actionContext.http(http -> http.get("/page_info"))
+    public static Object perform(Parameters inputParameters, Parameters connectionParameters, Context context) {
+        return context.http(http -> http.get("/page_info"))
             .queryParameters(URL, inputParameters.getRequiredString(URL))
             .configuration(responseType(ResponseType.JSON))
             .execute()

@@ -34,6 +34,7 @@ import com.bytechef.component.definition.TypeReference;
 import com.bytechef.component.figma.trigger.FigmaNewCommentTrigger;
 import com.google.auto.service.AutoService;
 import java.nio.charset.StandardCharsets;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -78,6 +79,7 @@ public class FigmaComponentHandler extends AbstractFigmaComponentHandler {
     public ModifiableConnectionDefinition modifyConnection(
         ModifiableConnectionDefinition modifiableConnectionDefinition) {
 
+        modifiableConnectionDefinition.version(1);
         modifiableConnectionDefinition.help("",
             "https://docs.bytechef.io/reference/components/figma_v1#connection-setup");
 
@@ -94,7 +96,7 @@ public class FigmaComponentHandler extends AbstractFigmaComponentHandler {
                     String clientSecret = connectionParameters.getString(CLIENT_SECRET);
                     String valueToEncode = clientId + ":" + clientSecret;
                     String encode = context.encoder(
-                        encoder -> encoder.base64EncodeToString(valueToEncode.getBytes(StandardCharsets.UTF_8)));
+                        encoder -> encoder.base64Encode(valueToEncode.getBytes(StandardCharsets.UTF_8)));
 
                     Http.Response response = context.http(http -> http.post("https://api.figma.com/v1/oauth/token"))
                         .headers(
@@ -119,6 +121,32 @@ public class FigmaComponentHandler extends AbstractFigmaComponentHandler {
                     }
 
                     return new AuthorizationCallbackResponse(response.getBody(new TypeReference<>() {}));
+                })
+                .scopes((connectionParameters, context) -> {
+                    Map<String, Boolean> scopeMap = new HashMap<>();
+
+                    scopeMap.put("current_user:read", false);
+                    scopeMap.put("file_comments:read", true);
+                    scopeMap.put("file_comments:write", true);
+                    scopeMap.put("file_content:read", false);
+                    scopeMap.put("file_dev_resources:read", false);
+                    scopeMap.put("file_dev_resources:write", false);
+                    scopeMap.put("file_metadata:read", false);
+                    scopeMap.put("file_variables:read", false);
+                    scopeMap.put("file_variables:write", false);
+                    scopeMap.put("file_versions:read", false);
+                    scopeMap.put("library_analytics:read", false);
+                    scopeMap.put("library_assets:read", false);
+                    scopeMap.put("library_content:read", false);
+                    scopeMap.put("org:activity_log_read", false);
+                    scopeMap.put("org:discovery_read", false);
+                    scopeMap.put("projects:read", false);
+                    scopeMap.put("selections:read", false);
+                    scopeMap.put("team_library_content:read", false);
+                    scopeMap.put("webhooks:read", false);
+                    scopeMap.put("webhooks:write", true);
+
+                    return scopeMap;
                 });
         }
 

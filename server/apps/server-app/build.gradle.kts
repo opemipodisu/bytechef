@@ -11,6 +11,7 @@ dependencies {
     implementation("io.awspring.cloud:spring-cloud-aws-starter-sqs")
     implementation(libs.org.springdoc.springdoc.openapi.starter.common)
     implementation(libs.org.springdoc.springdoc.openapi.starter.webmvc.ui)
+    implementation("org.springframework.ai:spring-ai-starter-mcp-client")
     implementation("org.springframework.ai:spring-ai-starter-model-anthropic")
     implementation("org.springframework.ai:spring-ai-starter-model-openai")
     implementation("org.springframework.ai:spring-ai-starter-vector-store-pgvector")
@@ -152,6 +153,12 @@ dependencies {
     implementation(project(":server:ee:libs:config:cloud-config"))
     implementation(project(":server:ee:libs:config:observability-config"))
     implementation(project(":server:ee:libs:config:tenant-multi-data-config"))
+<<<<<<< HEAD
+=======
+    implementation(project(":server:ee:libs:config:tenant-multi-knowledge-base-config"))
+    implementation(project(":server:ee:libs:config:tenant-multi-pgvector-config"))
+    implementation(project(":server:ee:libs:config:security-sso-config"))
+>>>>>>> upstream/master
     implementation(project(":server:ee:libs:config:tenant-multi-security-config"))
     implementation(project(":server:ee:libs:core:cloud:cloud-aws"))
     implementation(project(":server:ee:libs:core:file-storage:file-storage-aws:file-storage-aws-api"))
@@ -197,6 +204,7 @@ dependencies {
     implementation(project(":server:ee:libs:platform:platform-scheduler:platform-scheduler-impl"))
     implementation(project(":server:ee:libs:platform:platform-security-web:platform-security-web-impl"))
     implementation(project(":server:ee:libs:platform:platform-user:platform-user-graphql"))
+    implementation(project(":server:ee:libs:platform:platform-user:platform-user-scim"))
 
     run {
         rootProject.subprojects

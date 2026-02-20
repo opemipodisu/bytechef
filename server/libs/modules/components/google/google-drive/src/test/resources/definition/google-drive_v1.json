@@ -438,8 +438,8 @@
         },
         "placeholder": null,
         "sampleOutput": {
-          "id": "1hPJ7kjhStTX90amAWSJ-V0K1-nhDlsIr",
           "name": "new-file.txt",
+          "id": "1hPJ7kjhStTX90amAWSJ-V0K1-nhDlsIr",
           "mimeType": "plain/text"
         }
       },
@@ -553,8 +553,8 @@
         "type": "OBJECT"
       },
       "sampleOutput": {
-        "id": "1hPJ7kjhStTX90amAWSJ-V0K1-nhDlsIr",
         "name": "new-file.txt",
+        "id": "1hPJ7kjhStTX90amAWSJ-V0K1-nhDlsIr",
         "mimeType": "plain/text"
       }
     },
@@ -736,8 +736,8 @@
         },
         "placeholder": null,
         "sampleOutput": {
-          "id": "1hPJ7kjhStTX90amAWSJ-V0K1-nhDlsIr",
           "name": "new-file.txt",
+          "id": "1hPJ7kjhStTX90amAWSJ-V0K1-nhDlsIr",
           "mimeType": "plain/text"
         }
       },
@@ -851,8 +851,8 @@
         "type": "OBJECT"
       },
       "sampleOutput": {
-        "id": "1hPJ7kjhStTX90amAWSJ-V0K1-nhDlsIr",
         "name": "new-file.txt",
+        "id": "1hPJ7kjhStTX90amAWSJ-V0K1-nhDlsIr",
         "mimeType": "plain/text"
       }
     },
@@ -2281,8 +2281,8 @@
         },
         "placeholder": null,
         "sampleOutput": {
-          "id": "1hPJ7kjhStTX90amAWSJ-V0K1-nhDlsIr",
           "name": "new-file.txt",
+          "id": "1hPJ7kjhStTX90amAWSJ-V0K1-nhDlsIr",
           "mimeType": "plain/text"
         }
       },
@@ -2396,8 +2396,8 @@
         "type": "OBJECT"
       },
       "sampleOutput": {
-        "id": "1hPJ7kjhStTX90amAWSJ-V0K1-nhDlsIr",
         "name": "new-file.txt",
+        "id": "1hPJ7kjhStTX90amAWSJ-V0K1-nhDlsIr",
         "mimeType": "plain/text"
       }
     },
@@ -2971,8 +2971,8 @@
         },
         "placeholder": null,
         "sampleOutput": {
-          "id": "1hPJ7kjhStTX90amAWSJ-V0K1-nhDlsIr",
           "name": "new-file.txt",
+          "id": "1hPJ7kjhStTX90amAWSJ-V0K1-nhDlsIr",
           "mimeType": "plain/text"
         }
       },
@@ -3086,8 +3086,8 @@
         "type": "OBJECT"
       },
       "sampleOutput": {
-        "id": "1hPJ7kjhStTX90amAWSJ-V0K1-nhDlsIr",
         "name": "new-file.txt",
+        "id": "1hPJ7kjhStTX90amAWSJ-V0K1-nhDlsIr",
         "mimeType": "plain/text"
       }
     },
@@ -3268,8 +3268,8 @@
         },
         "placeholder": null,
         "sampleOutput": {
-          "id": "1hPJ7kjhStTX90amAWSJ-V0K1-nhDlsIr",
           "name": "new-file.txt",
+          "id": "1hPJ7kjhStTX90amAWSJ-V0K1-nhDlsIr",
           "mimeType": "plain/text"
         }
       },
@@ -3383,8 +3383,8 @@
         "type": "OBJECT"
       },
       "sampleOutput": {
-        "id": "1hPJ7kjhStTX90amAWSJ-V0K1-nhDlsIr",
         "name": "new-file.txt",
+        "id": "1hPJ7kjhStTX90amAWSJ-V0K1-nhDlsIr",
         "mimeType": "plain/text"
       }
     },
@@ -4807,8 +4807,8 @@
         },
         "placeholder": null,
         "sampleOutput": {
-          "id": "1hPJ7kjhStTX90amAWSJ-V0K1-nhDlsIr",
           "name": "new-file.txt",
+          "id": "1hPJ7kjhStTX90amAWSJ-V0K1-nhDlsIr",
           "mimeType": "plain/text"
         }
       },
@@ -4922,8 +4922,8 @@
         "type": "OBJECT"
       },
       "sampleOutput": {
-        "id": "1hPJ7kjhStTX90amAWSJ-V0K1-nhDlsIr",
         "name": "new-file.txt",
+        "id": "1hPJ7kjhStTX90amAWSJ-V0K1-nhDlsIr",
         "mimeType": "plain/text"
       }
     },
@@ -5141,7 +5141,10 @@
       "type": "OAUTH2_AUTHORIZATION_CODE"
     } ],
     "baseUri": { },
-    "help": null,
+    "help": {
+      "body": "",
+      "learnMoreUrl": "https://docs.bytechef.io/reference/components/google-drive_v1#connection-setup"
+    },
     "processErrorResponse": null,
     "properties": null,
     "test": null,

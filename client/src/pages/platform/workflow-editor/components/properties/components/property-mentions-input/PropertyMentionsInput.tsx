@@ -1,6 +1,7 @@
 import {Tooltip, TooltipContent, TooltipTrigger} from '@/components/ui/tooltip';
 import {getRandomId} from '@/shared/util/random-utils';
 import {
+    DragEvent,
     ForwardedRef,
     ReactNode,
     Suspense,
@@ -24,9 +25,10 @@ import PropertyMentionsInputEditor from '@/pages/platform/workflow-editor/compon
 import useDataPillPanelStore from '@/pages/platform/workflow-editor/stores/useDataPillPanelStore';
 import useWorkflowDataStore from '@/pages/platform/workflow-editor/stores/useWorkflowDataStore';
 import useWorkflowNodeDetailsPanelStore from '@/pages/platform/workflow-editor/stores/useWorkflowNodeDetailsPanelStore';
+import {ERROR_MESSAGES} from '@/shared/errorMessages';
 import {ControlType} from '@/shared/middleware/platform/configuration';
 import {Editor} from '@tiptap/react';
-import {CircleQuestionMarkIcon, EqualIcon} from 'lucide-react';
+import {CircleQuestionMarkIcon, EqualIcon, TriangleAlertIcon} from 'lucide-react';
 import {twMerge} from 'tailwind-merge';
 import {useShallow} from 'zustand/react/shallow';
 
@@ -41,18 +43,22 @@ interface PropertyMentionsInputProps {
     defaultValue?: string;
     deletePropertyButton?: ReactNode;
     description?: string;
+    error?: boolean;
+    errorMessage?: string;
     handleFromAiClick?: (fromAi: boolean) => void;
     handleInputTypeSwitchButtonClick?: () => void;
     isFromAi?: boolean;
     isFormulaMode?: boolean;
     label?: string;
     leadingIcon?: ReactNode;
+    onValueChange?: (value: string | number) => void;
     path?: string;
     placeholder?: string;
     required?: boolean;
     setIsFormulaMode?: (isFormulaMode: boolean) => void;
     showInputTypeSwitchButton?: boolean;
     type?: string;
+    validateBeforeSave?: (value: string | number) => boolean;
     value?: string;
 }
 
@@ -64,18 +70,22 @@ const PropertyMentionsInput = forwardRef<Editor, PropertyMentionsInputProps>(
             defaultValue,
             deletePropertyButton,
             description,
+            error,
+            errorMessage,
             handleFromAiClick,
             handleInputTypeSwitchButtonClick,
             isFormulaMode,
             isFromAi,
             label,
             leadingIcon,
+            onValueChange,
             path,
             placeholder,
             required = false,
             setIsFormulaMode,
             showInputTypeSwitchButton = false,
             type = 'STRING',
+            validateBeforeSave,
             value,
         },
         ref: ForwardedRef<Editor>
@@ -92,6 +102,7 @@ const PropertyMentionsInput = forwardRef<Editor, PropertyMentionsInputProps>(
                 workflow: state.workflow,
             }))
         );
+
         const {focusedInput, setFocusedInput, workflowNodeDetailsPanelOpen} = useWorkflowNodeDetailsPanelStore(
             useShallow((state) => ({
                 focusedInput: state.focusedInput,
@@ -99,6 +110,7 @@ const PropertyMentionsInput = forwardRef<Editor, PropertyMentionsInputProps>(
                 workflowNodeDetailsPanelOpen: state.workflowNodeDetailsPanelOpen,
             }))
         );
+
         const setDataPillPanelOpen = useDataPillPanelStore((state) => state.setDataPillPanelOpen);
 
         const onFocus = (editor: Editor) => {
@@ -145,6 +157,19 @@ const PropertyMentionsInput = forwardRef<Editor, PropertyMentionsInputProps>(
             },
             [ref]
         );
+
+        const handleDragOver = useCallback((event: DragEvent<HTMLDivElement>) => {
+            if (event.dataTransfer.types.includes('application/bytechef-datapill')) {
+                event.preventDefault();
+                event.dataTransfer.dropEffect = 'copy';
+            }
+        }, []);
+
+        const handleDragEnter = useCallback((event: DragEvent<HTMLDivElement>) => {
+            if (event.dataTransfer.types.includes('application/bytechef-datapill')) {
+                event.preventDefault();
+            }
+        }, []);
 
         // Ensure localEditorRef stays in sync with parent ref
         useEffect(() => {
@@ -233,11 +258,14 @@ const PropertyMentionsInput = forwardRef<Editor, PropertyMentionsInputProps>(
 
                 <div
                     className={twMerge(
-                        'flex items-center rounded-md border-gray-200 shadow-sm',
+                        'relative flex items-center rounded-md border-gray-200 shadow-sm transition-colors',
+                        error && 'border-rose-300 text-rose-900 ring-rose-300 focus-within:ring-rose-300',
                         isFocused && 'ring-2 ring-blue-500',
                         label && 'mt-1',
-                        leadingIcon && 'relative rounded-md border'
+                        leadingIcon && 'rounded-md border'
                     )}
+                    onDragEnter={handleDragEnter}
+                    onDragOver={handleDragOver}
                     title={controlType}
                 >
                     {leadingIcon && (
@@ -264,19 +292,33 @@ const PropertyMentionsInput = forwardRef<Editor, PropertyMentionsInputProps>(
                             isFormulaMode={isFormulaMode}
                             isFromAi={isFromAi}
                             labelId={labelId}
-                            onChange={(value) => handleEditorValueChange(value)}
+                            onChange={(editorValue) => handleEditorValueChange(editorValue)}
                             onFocus={onFocus}
+                            onValueChange={onValueChange}
                             path={path}
                             placeholder={placeholder}
                             ref={getPropertyMentionsInputEditorRef}
                             setIsFormulaMode={setIsFormulaMode}
                             taskDispatcherDefinitions={taskDispatcherDefinitions}
                             type={type}
+                            validateBeforeSave={validateBeforeSave}
                             value={value || defaultValue}
                             workflow={workflow}
                         />
                     </div>
+
+                    {error && (
+                        <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3">
+                            <TriangleAlertIcon aria-hidden="true" className="size-5 text-rose-500" />
+                        </div>
+                    )}
                 </div>
+
+                {error && (
+                    <p className="mt-2 text-sm text-rose-600" role="alert">
+                        {errorMessage || ERROR_MESSAGES.PROPERTY.FIELD_REQUIRED}
+                    </p>
+                )}
             </fieldset>
         );
     }

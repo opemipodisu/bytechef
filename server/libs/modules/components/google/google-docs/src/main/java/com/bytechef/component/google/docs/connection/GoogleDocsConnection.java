@@ -18,7 +18,7 @@ package com.bytechef.component.google.docs.connection;
 
 import com.bytechef.component.definition.ComponentDsl.ModifiableConnectionDefinition;
 import com.bytechef.google.commons.GoogleConnection;
-import java.util.List;
+import java.util.Map;
 
 /**
  * @author Monika Kušter
@@ -29,6 +29,13 @@ public class GoogleDocsConnection {
     }
 
     public static final ModifiableConnectionDefinition CONNECTION_DEFINITION = GoogleConnection.createConnection(
-        null, (connection, context) -> List.of("https://www.googleapis.com/auth/documents",
-            "https://www.googleapis.com/auth/drive"));
+        null,
+        1,
+        "https://docs.bytechef.io/reference/components/google-docs_v1#connection-setup",
+        (connection, context) -> Map.of(
+            "https://www.googleapis.com/auth/documents", true,
+            "https://www.googleapis.com/auth/documents.readonly", false,
+            "https://www.googleapis.com/auth/drive", true,
+            "https://www.googleapis.com/auth/drive.file", false,
+            "https://www.googleapis.com/auth/drive.readonly", false));
 }

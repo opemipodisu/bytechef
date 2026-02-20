@@ -54,6 +54,16 @@ public class RemoteUserServiceClient implements UserService {
     }
 
     @Override
+    public void disableTotp(String login) {
+        throw new UnsupportedOperationException();
+    }
+
+    @Override
+    public void enableTotp(String login) {
+        throw new UnsupportedOperationException();
+    }
+
+    @Override
     public Page<User> getAllActiveUsers(Pageable pageable) {
         throw new UnsupportedOperationException();
     }
@@ -94,6 +104,22 @@ public class RemoteUserServiceClient implements UserService {
     }
 
     @Override
+<<<<<<< HEAD
+=======
+    public User findOrCreateSocialUser(
+        String email, String firstName, String lastName, String imageUrl, String authProvider, String providerId,
+        boolean autoProvision, String defaultAuthority) {
+
+        throw new UnsupportedOperationException();
+    }
+
+    @Override
+    public String generateTotpSecret(String login) {
+        throw new UnsupportedOperationException();
+    }
+
+    @Override
+>>>>>>> upstream/master
     public User registerUser(AdminUserDTO userDTO, String password) {
         throw new UnsupportedOperationException();
     }
@@ -119,12 +145,22 @@ public class RemoteUserServiceClient implements UserService {
     }
 
     @Override
+    public void unlinkProvider(String login) {
+        throw new UnsupportedOperationException();
+    }
+
+    @Override
     public Optional<User> update(AdminUserDTO userDTO) {
         throw new UnsupportedOperationException();
     }
 
     @Override
     public void update(String firstName, String lastName, String email, String langKey, String imageUrl) {
+        throw new UnsupportedOperationException();
+    }
+
+    @Override
+    public boolean verifyTotpCode(String login, String code) {
         throw new UnsupportedOperationException();
     }
 }

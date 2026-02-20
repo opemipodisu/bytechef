@@ -66,6 +66,9 @@ The output for this action is dynamic and may vary depending on the input parame
 
 
 
+#### Find Form ID
+
+To find the Form ID, click [here](/reference/components/google-forms_v1#how-to-find-form-id).
 
 ### Get Form
 Name: getForm
@@ -96,6 +99,9 @@ The output for this action is dynamic and may vary depending on the input parame
 
 
 
+#### Find Form ID
+
+To find the Form ID, click [here](/reference/components/google-forms_v1#how-to-find-form-id).
 
 ### Get Response
 Name: getResponse
@@ -128,6 +134,13 @@ The output for this action is dynamic and may vary depending on the input parame
 
 
 
+#### Find Form ID
+
+To find the Form ID, click [here](/reference/components/google-forms_v1#how-to-find-form-id).
+
+#### Find response ID
+
+To find the response ID, click [here](/reference/components/google-forms_v1#how-to-find-response-id).
 
 
 ## Triggers
@@ -144,7 +157,7 @@ Type: POLLING
 
 |      Name       |      Label     |     Type     |     Description     | Required |
 |:---------------:|:--------------:|:------------:|:-------------------:|:--------:|
-| formId | Form | STRING | Form to watch for new responses. | true |
+| formId | Form ID | STRING | ID of the form to watch for new responses. | true |
 
 
 #### Output
@@ -176,6 +189,7 @@ To create a Custom Action, simply specify the desired HTTP method, path, and any
 
 # Additional Instructions
 
+<<<<<<< HEAD
 ## Connection Setup
 
 ### Create OAuth 2.0 Application
@@ -194,6 +208,15 @@ Creation of OAuth 2.0 application is documented [here](/reference/components/goo
 <div style={{ position: 'relative', height:0, width: '100%', overflow: 'hidden', zIndex: 99999, boxSizing: 'border-box', paddingBottom: 'calc(50.05219207% + 32px)'}}>
     <iframe src="https://www.guidejar.com/embed/6O0wffw3j1b6d9hcAxOy?type=1&controls=on" width="100%" height="100%" style={{height:'100%', position:'absolute', inset:0}} allowFullScreen frameBorder="0"></iframe>
 </div>
+=======
+### How to find form ID
+
+To find a Google Form ID, open the form in edit mode and look at the URL in your browser's address bar. The ID is the long string of letters, numbers, and hyphens located between /d/ and /edit. Example: https://docs.google.com/forms/d/1234567890abcdefghijklmnopqrstuvwxyz/edit.
+
+### How to find response ID
+
+To find a Google Form response ID, open the form in edit mode and open the responses tab. Look at the URL in your browser's address bar. The response ID is the long string of letters, numbers, and hyphens located after `response=`. Example: https://docs.google.com/forms/d/1y7BeYrN3vKgPkbGMT6UYRzAFCxtjaazfvGioEy7Jppw/edit#response=ACYDBNg3TC2BppQ1hidQeFGKW1nSMue5zxOAA4A-A_cUBQ7Hn05pIXAInZ9S6jF-qw
+>>>>>>> upstream/master
 
 ## Troubleshooting
 

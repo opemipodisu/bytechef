@@ -18,7 +18,8 @@ package com.bytechef.component.google.mail.connection;
 
 import com.bytechef.component.definition.ComponentDsl.ModifiableConnectionDefinition;
 import com.bytechef.google.commons.GoogleConnection;
-import java.util.List;
+import java.util.HashMap;
+import java.util.Map;
 
 /**
  * @author Monika Kušter
@@ -29,8 +30,29 @@ public class GoogleMailConnection {
     }
 
     public static final ModifiableConnectionDefinition CONNECTION_DEFINITION = GoogleConnection.createConnection(
-        null, (connection, context) -> List.of(
-            "https://www.googleapis.com/auth/gmail.send", "https://www.googleapis.com/auth/gmail.readonly",
-            "https://www.googleapis.com/auth/gmail.compose", "email", "https://mail.google.com/",
-            "https://www.googleapis.com/auth/calendar.settings.readonly"));
+        null,
+        1,
+        "https://docs.bytechef.io/reference/components/google-mail_v1#connection-setup",
+        (connection, context) -> {
+            Map<String, Boolean> map = new HashMap<>();
+
+            map.put("https://mail.google.com/", true);
+            map.put("https://www.googleapis.com/auth/gmail.addons.current.action.compose", false);
+            map.put("https://www.googleapis.com/auth/gmail.addons.current.message.action", false);
+            map.put("https://www.googleapis.com/auth/gmail.addons.current.message.metadata", false);
+            map.put("https://www.googleapis.com/auth/gmail.addons.current.message.readonly", false);
+            map.put("https://www.googleapis.com/auth/gmail.compose", true);
+            map.put("https://www.googleapis.com/auth/gmail.insert", false);
+            map.put("https://www.googleapis.com/auth/gmail.labels", false);
+            map.put("https://www.googleapis.com/auth/gmail.metadata", false);
+            map.put("https://www.googleapis.com/auth/gmail.modify", false);
+            map.put("https://www.googleapis.com/auth/gmail.readonly", true);
+            map.put("https://www.googleapis.com/auth/gmail.send", true);
+            map.put("https://www.googleapis.com/auth/gmail.settings.basic", false);
+            map.put("https://www.googleapis.com/auth/gmail.settings.sharing", false);
+            map.put("email", true);
+            map.put("https://www.googleapis.com/auth/calendar.settings.readonly", true);
+
+            return map;
+        });
 }

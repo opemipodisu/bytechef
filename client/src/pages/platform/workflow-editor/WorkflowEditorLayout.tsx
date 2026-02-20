@@ -9,13 +9,19 @@ import {Dialog, DialogClose, DialogContent, DialogDescription, DialogHeader, Dia
 import useProjectsLeftSidebarStore from '@/pages/automation/project/stores/useProjectsLeftSidebarStore';
 import WorkflowNodeDetailsPanel from '@/pages/platform/workflow-editor/components/WorkflowNodeDetailsPanel';
 import WorkflowTestChatPanel from '@/pages/platform/workflow-editor/components/workflow-test-chat/WorkflowTestChatPanel';
+import useWorkflowEditorLayout from '@/pages/platform/workflow-editor/hooks/useWorkflowEditorLayout';
 import {useWorkflowLayout} from '@/pages/platform/workflow-editor/hooks/useWorkflowLayout';
 import {useWorkflowEditor} from '@/pages/platform/workflow-editor/providers/workflowEditorProvider';
 import useRightSidebarStore from '@/pages/platform/workflow-editor/stores/useRightSidebarStore';
 import useWorkflowEditorStore from '@/pages/platform/workflow-editor/stores/useWorkflowEditorStore';
+<<<<<<< HEAD
 import {useCopilotStore} from '@/shared/components/copilot/stores/useCopilotStore';
 import {XIcon} from 'lucide-react';
 import {Suspense, lazy, useEffect, useMemo} from 'react';
+=======
+import useCopilotPanelStore from '@/shared/components/copilot/stores/useCopilotPanelStore';
+import {Suspense, lazy} from 'react';
+>>>>>>> upstream/master
 import {twMerge} from 'tailwind-merge';
 import {useShallow} from 'zustand/shallow';
 
@@ -48,16 +54,9 @@ const WorkflowEditorLayout = ({includeComponents, runDisabled, showWorkflowInput
     const projectLeftSidebarOpen = useProjectsLeftSidebarStore((state) => state.projectLeftSidebarOpen);
     const rightSidebarOpen = useRightSidebarStore((state) => state.rightSidebarOpen);
     const workflow = useWorkflowDataStore((state) => state.workflow);
-    const {currentComponent, currentNode} = useWorkflowNodeDetailsPanelStore(
-        useShallow((state) => ({
-            currentComponent: state.currentComponent,
-            currentNode: state.currentNode,
-        }))
-    );
+    const currentComponent = useWorkflowNodeDetailsPanelStore((state) => state.currentComponent);
     const {
         clusterElementsCanvasOpen,
-        setClusterElementsCanvasOpen,
-        setRootClusterElementNodeData,
         setShowWorkflowCodeEditorSheet,
         setShowWorkflowInputsSheet,
         setShowWorkflowOutputsSheet,
@@ -67,8 +66,6 @@ const WorkflowEditorLayout = ({includeComponents, runDisabled, showWorkflowInput
     } = useWorkflowEditorStore(
         useShallow((state) => ({
             clusterElementsCanvasOpen: state.clusterElementsCanvasOpen,
-            setClusterElementsCanvasOpen: state.setClusterElementsCanvasOpen,
-            setRootClusterElementNodeData: state.setRootClusterElementNodeData,
             setShowWorkflowCodeEditorSheet: state.setShowWorkflowCodeEditorSheet,
             setShowWorkflowInputsSheet: state.setShowWorkflowInputsSheet,
             setShowWorkflowOutputsSheet: state.setShowWorkflowOutputsSheet,
@@ -94,6 +91,7 @@ const WorkflowEditorLayout = ({includeComponents, runDisabled, showWorkflowInput
     } = useWorkflowLayout(includeComponents);
 
     const {invalidateWorkflowQueries, updateWorkflowMutation} = useWorkflowEditor();
+<<<<<<< HEAD
 
     const isMainRootClusterElement = useMemo(
         () => currentNode?.clusterRoot && !currentNode?.isNestedClusterRoot,
@@ -105,6 +103,9 @@ const WorkflowEditorLayout = ({includeComponents, runDisabled, showWorkflowInput
             setRootClusterElementNodeData(currentNode);
         }
     }, [isMainRootClusterElement, setRootClusterElementNodeData, currentNode]);
+=======
+    const {handleClusterElementsCanvasOpenChange, isMainRootClusterElement} = useWorkflowEditorLayout();
+>>>>>>> upstream/master
 
     return (
         <ReactFlowProvider>

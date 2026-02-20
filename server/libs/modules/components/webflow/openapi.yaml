@@ -13,9 +13,15 @@ paths:
       description: "Updates an order's status to fulfilled."
       operationId: "fulfillOrder"
       x-ai-agent-tool: true
+      security:
+        - "oauth2":
+            - "ecommerce:write"
+            - "sites:read"
+            - "ecommerce:read"
       parameters:
         - name: "siteId"
           in: "path"
+          description: "Unique identifier for a site."
           required: true
           schema:
             type: "string"
@@ -23,6 +29,7 @@ paths:
             x-dynamic-options: true
         - name: "orderId"
           in: "path"
+          description: "Unique identifier for an order."
           required: true
           schema:
             type: "string"
@@ -50,10 +57,14 @@ paths:
       description: "Get collection item in a collection."
       operationId: "getCollectionItem"
       x-ai-agent-tool: true
+      security:
+        - "oauth2":
+            - "cms:read"
+            - "sites:read"
       parameters:
         - name: "collectionId"
           in: "path"
-          description: ""
+          description: "Unique identifier for a collection."
           required: true
           schema:
             type: "string"
@@ -63,7 +74,7 @@ paths:
               - "siteId"
         - name: "itemId"
           in: "path"
-          description: ""
+          description: "Unique identifier for an item."
           required: true
           schema:
             type: "string"
@@ -102,7 +113,29 @@ components:
           tokenUrl: "https://api.webflow.com/oauth/access_token"
           refreshUrl: "https://api.webflow.com/oauth/access_token"
           scopes:
-            cms:read: " "
-            ecommerce:read: " "
-            ecommerce:write: " "
+            assets:read: ""
+            assets:write: ""
+            authorized_user:read: ""
+            cms:read: ""
+            cms:write: ""
+            comments:read: ""
+            comments:write: ""
+            components:read: ""
+            components:write: ""
+            custom_code:read: ""
+            custom_code:write: ""
+            ecommerce:read: ""
+            ecommerce:write: ""
+            forms:read: ""
+            forms:write: ""
+            pages:read: ""
+            pages:write: ""
             sites:read: ""
+            sites:write: ""
+            site_activity:read: ""
+            site_config:read: ""
+            site_config:write: ""
+            users:read: ""
+            users:write: ""
+            workspace:read: ""
+            workspace:write: ""

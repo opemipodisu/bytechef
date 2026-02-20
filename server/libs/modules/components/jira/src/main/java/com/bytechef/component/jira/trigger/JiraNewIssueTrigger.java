@@ -48,11 +48,12 @@ public class JiraNewIssueTrigger {
     public static final ModifiableTriggerDefinition TRIGGER_DEFINITION = trigger("newIssue")
         .title("New Issue")
         .description("Triggers when a new issue is created.")
+        .help("", "https://docs.bytechef.io/reference/components/jira_v1#new-issue")
         .type(TriggerType.DYNAMIC_WEBHOOK)
         .properties(
             string(PROJECT)
                 .label("Project ID")
-                .description("Id of the project where new issue is created.")
+                .description("ID of the project where new issue is created.")
                 .options((OptionsFunction<String>) JiraOptionsUtils::getProjectIdOptions)
                 .required(true),
             string(ISSUETYPE)

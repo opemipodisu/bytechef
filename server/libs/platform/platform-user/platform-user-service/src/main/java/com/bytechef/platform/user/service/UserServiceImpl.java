@@ -33,6 +33,11 @@ import com.bytechef.platform.user.repository.AuthorityRepository;
 import com.bytechef.platform.user.repository.PersistentTokenRepository;
 import com.bytechef.platform.user.repository.UserRepository;
 import com.bytechef.tenant.util.TenantCacheKeyUtils;
+import dev.samstevens.totp.code.DefaultCodeGenerator;
+import dev.samstevens.totp.code.DefaultCodeVerifier;
+import dev.samstevens.totp.secret.DefaultSecretGenerator;
+import dev.samstevens.totp.secret.SecretGenerator;
+import dev.samstevens.totp.time.SystemTimeProvider;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
@@ -67,6 +72,8 @@ public class UserServiceImpl implements UserService {
     private final CacheManager cacheManager;
     private final PasswordEncoder passwordEncoder;
     private final PersistentTokenRepository persistentTokenRepository;
+    private final SecretGenerator totpSecretGenerator = new DefaultSecretGenerator();
+    private final DefaultCodeVerifier totpCodeVerifier;
     private final UserRepository userRepository;
 
     public UserServiceImpl(
@@ -78,6 +85,10 @@ public class UserServiceImpl implements UserService {
         this.passwordEncoder = passwordEncoder;
         this.persistentTokenRepository = persistentTokenRepository;
         this.userRepository = userRepository;
+
+        totpCodeVerifier = new DefaultCodeVerifier(new DefaultCodeGenerator(), new SystemTimeProvider());
+
+        totpCodeVerifier.setAllowedTimePeriodDiscrepancy(1);
     }
 
     @Override
@@ -221,6 +232,33 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    @Transactional
+    public void disableTotp(String login) {
+        userRepository.findByLogin(login)
+            .ifPresent(user -> {
+                user.setTotpEnabled(false);
+                user.setTotpSecret(null);
+
+                userRepository.save(user);
+
+                clearUserCaches(user);
+            });
+    }
+
+    @Override
+    @Transactional
+    public void enableTotp(String login) {
+        userRepository.findByLogin(login)
+            .ifPresent(user -> {
+                user.setTotpEnabled(true);
+
+                userRepository.save(user);
+
+                clearUserCaches(user);
+            });
+    }
+
+    @Override
     @Transactional(readOnly = true)
     public Optional<User> fetchCurrentUser() {
         return SecurityUtils.fetchCurrentUserLogin()
@@ -250,7 +288,8 @@ public class UserServiceImpl implements UserService {
     @Override
     @Transactional
     public User findOrCreateSocialUser(
-        String email, String firstName, String lastName, String imageUrl, String authProvider, String providerId) {
+        String email, String firstName, String lastName, String imageUrl, String authProvider, String providerId,
+        boolean autoProvision, String defaultAuthority) {
 
         Optional<User> existingUser = userRepository.findByAuthProviderAndProviderId(authProvider, providerId);
 
@@ -291,6 +330,10 @@ public class UserServiceImpl implements UserService {
             return user;
         }
 
+        if (!autoProvision) {
+            throw new IllegalStateException("Auto-provisioning is disabled for this identity provider");
+        }
+
         User newUser = new User();
 
         newUser.setLogin(email.toLowerCase());
@@ -306,7 +349,7 @@ public class UserServiceImpl implements UserService {
 
         Set<Authority> authorities = new HashSet<>();
 
-        authorityRepository.findByName(AuthorityConstants.ADMIN)
+        authorityRepository.findByName(defaultAuthority)
             .ifPresent(authorities::add);
 
         newUser.setAuthorities(authorities);
@@ -318,6 +361,34 @@ public class UserServiceImpl implements UserService {
         logger.debug("Created social login user: {}", newUser);
 
         return newUser;
+    }
+
+    @Override
+    @Transactional
+    public String generateTotpSecret(String login) {
+        Optional<User> optionalUser = userRepository.findByLogin(login);
+
+        if (optionalUser.isEmpty()) {
+            return totpSecretGenerator.generate();
+        }
+
+        User user = optionalUser.get();
+
+        String existingSecret = user.getTotpSecret();
+
+        if (existingSecret != null && user.isTotpEnabled()) {
+            return existingSecret;
+        }
+
+        String secret = totpSecretGenerator.generate();
+
+        user.setTotpSecret(secret);
+
+        userRepository.save(user);
+
+        clearUserCaches(user);
+
+        return secret;
     }
 
     @Override
@@ -530,6 +601,39 @@ public class UserServiceImpl implements UserService {
     @Override
     public void save(User user) {
         userRepository.save(user);
+    }
+
+    @Override
+    public void unlinkProvider(String login) {
+        User user = userRepository.findByLogin(login)
+            .orElseThrow(UserNotFoundException::new);
+
+        user.setAuthProvider(UserConstants.AUTH_PROVIDER_LOCAL);
+        user.setProviderId(null);
+
+        userRepository.save(user);
+
+        clearUserCaches(user);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public boolean verifyTotpCode(String login, String code) {
+        if (code == null || code.isBlank()) {
+            return false;
+        }
+
+        return userRepository.findByLogin(login)
+            .map(user -> {
+                String secret = user.getTotpSecret();
+
+                if (secret == null) {
+                    return false;
+                }
+
+                return totpCodeVerifier.isValidCode(secret, code);
+            })
+            .orElse(false);
     }
 
     /**

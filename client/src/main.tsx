@@ -21,6 +21,7 @@ import YamlWorker from 'monaco-yaml/yaml.worker?worker';
 import {StrictMode} from 'react';
 import {RouterProvider} from 'react-router-dom';
 
+import {initUserGuiding} from './hooks/useUserGuiding';
 import {getRouter as getMainRouter} from './routes';
 
 window.MonacoEnvironment = {
@@ -71,6 +72,15 @@ async function renderApp() {
 
     if (applicationInfoStore.getState().helpHub.enabled && applicationInfoStore.getState().helpHub.commandBar.orgId) {
         init(applicationInfoStore.getState().helpHub.commandBar.orgId!);
+    }
+
+    // TODO: restore backend-driven config once /actuator/info exposes userGuiding
+    // const {userGuiding} = applicationInfoStore.getState();
+    // if (userGuiding.enabled && userGuiding.containerId) {
+    //     initUserGuiding(userGuiding.containerId);
+    // }
+    if (applicationInfoStore.getState().featureFlags['ff-298']) {
+        initUserGuiding('38U111210PF6ID');
     }
 
     if (

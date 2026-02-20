@@ -28,7 +28,6 @@ import com.bytechef.component.definition.ComponentDsl.ModifiableActionDefinition
 import com.bytechef.component.definition.Context;
 import com.bytechef.component.definition.Context.Http;
 import com.bytechef.component.definition.Parameters;
-import com.bytechef.component.definition.TypeReference;
 import com.bytechef.component.jira.util.JiraOptionsUtils;
 
 /**
@@ -39,6 +38,7 @@ public class JiraGetIssueAction {
     public static final ModifiableActionDefinition ACTION_DEFINITION = action("getIssue")
         .title("Get Issue")
         .description("Get issue details in selected project.")
+        .help("", "https://docs.bytechef.io/reference/components/jira_v1#get-issue")
         .properties(
             string(PROJECT)
                 .label("Project ID")
@@ -57,10 +57,9 @@ public class JiraGetIssueAction {
     }
 
     public static Object perform(Parameters inputParameters, Parameters connectionParameters, Context context) {
-        return context
-            .http(http -> http.get("/issue/" + inputParameters.getRequiredString(ISSUE_ID)))
+        return context.http(http -> http.get("/issue/" + inputParameters.getRequiredString(ISSUE_ID)))
             .configuration(Http.responseType(Http.ResponseType.JSON))
             .execute()
-            .getBody(new TypeReference<>() {});
+            .getBody();
     }
 }

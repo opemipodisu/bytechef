@@ -16,14 +16,25 @@
 
 package com.bytechef.component.definition.datastream;
 
+<<<<<<< HEAD:sdks/backend/java/component-api/src/main/java/com/bytechef/component/definition/datastream/ItemProcessor.java
 import com.bytechef.component.definition.ClusterElementContext;
 import com.bytechef.component.definition.ClusterElementDefinition.ClusterElementType;
 import com.bytechef.component.definition.Parameters;
 import java.util.Map;
+=======
+import com.bytechef.platform.configuration.facade.WorkflowNodeParameterFacade;
+import com.bytechef.platform.configuration.facade.WorkflowNodeScriptFacade;
+import java.lang.annotation.ElementType;
+import java.lang.annotation.Retention;
+import java.lang.annotation.RetentionPolicy;
+import java.lang.annotation.Target;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+>>>>>>> upstream/master:server/libs/platform/platform-configuration/platform-configuration-graphql/src/test/java/com/bytechef/platform/configuration/web/graphql/config/PlatformConfigurationGraphQlConfigurationSharedMocks.java
 
 /**
  * @author Ivica Cardic
  */
+<<<<<<< HEAD:sdks/backend/java/component-api/src/main/java/com/bytechef/component/definition/datastream/ItemProcessor.java
 public interface ItemProcessor<I, O> extends ItemStream {
 
     ClusterElementType PROCESSOR = new ClusterElementType("PROCESSOR", "processor", "Processor");
@@ -32,4 +43,13 @@ public interface ItemProcessor<I, O> extends ItemStream {
         Map<String, O> item, Parameters inputParameters, Parameters connectionParameters, ClusterElementContext context)
 
         throws Exception;
+=======
+@Target(ElementType.TYPE)
+@Retention(RetentionPolicy.RUNTIME)
+@MockitoBean(types = {
+    WorkflowNodeParameterFacade.class,
+    WorkflowNodeScriptFacade.class
+})
+public @interface PlatformConfigurationGraphQlConfigurationSharedMocks {
+>>>>>>> upstream/master:server/libs/platform/platform-configuration/platform-configuration-graphql/src/test/java/com/bytechef/platform/configuration/web/graphql/config/PlatformConfigurationGraphQlConfigurationSharedMocks.java
 }

@@ -2,6 +2,7 @@ import RequiredMark from '@/components/RequiredMark';
 import {Label} from '@/components/ui/label';
 import {Textarea} from '@/components/ui/textarea';
 import {Tooltip, TooltipContent, TooltipTrigger} from '@/components/ui/tooltip';
+import {ERROR_MESSAGES} from '@/shared/errorMessages';
 import {CircleQuestionMarkIcon, TriangleAlertIcon} from 'lucide-react';
 import {ChangeEvent, ReactNode, forwardRef} from 'react';
 import {twMerge} from 'tailwind-merge';
@@ -96,7 +97,7 @@ const PropertyTextArea = forwardRef<HTMLTextAreaElement, PropertyTextAreaProps>(
 
             {error && (
                 <p className="mt-2 text-sm text-destructive" id={`${name}-error`} role="alert">
-                    {errorMessage || 'This field is required.'}
+                    {errorMessage || ERROR_MESSAGES.PROPERTY.FIELD_REQUIRED}
                 </p>
             )}
         </fieldset>

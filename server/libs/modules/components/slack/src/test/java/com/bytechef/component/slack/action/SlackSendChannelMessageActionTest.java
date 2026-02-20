@@ -18,7 +18,9 @@ package com.bytechef.component.slack.action;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.mockito.Mockito.mock;
 
+import com.bytechef.component.definition.Context;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
@@ -28,14 +30,16 @@ import org.junit.jupiter.api.Test;
  */
 class SlackSendChannelMessageActionTest extends AbstractSlackActionTest {
 
+    private final Context mockedContext = mock(Context.class);
+
     @Test
     void testPerform() {
-        Object result = SlackSendChannelMessageAction.perform(mockedParameters, mockedParameters, mockedActionContext);
+        Object result = SlackSendChannelMessageAction.perform(mockedParameters, mockedParameters, mockedContext);
 
         assertEquals(mockedObject, result);
-        assertEquals(mockedObject, result);
-        assertEquals(List.of("abc", "efg"), stringArgumentCaptor.getAllValues());
+        assertEquals(List.of("channel", "text"), stringArgumentCaptor.getAllValues());
+        assertNull(localDateTimeArgumentCaptor.getValue());
         assertNull(listArgumentCaptor.getValue());
-        assertEquals(mockedActionContext, actionContextArgumentCaptor.getValue());
+        assertEquals(mockedContext, contextArgumentCaptor.getValue());
     }
 }

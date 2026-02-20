@@ -9,15 +9,16 @@ import PublicLayoutContainer from '@/shared/layout/PublicLayoutContainer';
 import {useAuthenticationStore} from '@/shared/stores/useAuthenticationStore';
 import {useFeatureFlagsStore} from '@/shared/stores/useFeatureFlagsStore';
 import {zodResolver} from '@hookform/resolvers/zod';
-import {EyeIcon, EyeOffIcon} from 'lucide-react';
-import {useEffect, useState} from 'react';
+import {EyeIcon, EyeOffIcon, ShieldCheckIcon} from 'lucide-react';
+import {useCallback, useEffect, useRef, useState} from 'react';
 import {useForm} from 'react-hook-form';
-import {Link, Navigate, useLocation, useNavigate} from 'react-router-dom';
+import {Link, Navigate, useLocation, useNavigate, useSearchParams} from 'react-router-dom';
 import {z} from 'zod';
 import {useShallow} from 'zustand/react/shallow';
 
 import githubLogo from '../images/github-logo.svg';
 import googleLogo from '../images/google-logo.svg';
+import MfaVerification from './MfaVerification';
 
 const formSchema = z.object({
     email: z.string().min(5, {message: 'Email is required'}).max(254),
@@ -25,15 +26,25 @@ const formSchema = z.object({
     rememberMe: z.boolean(),
 });
 
+interface SsoRedirectI {
+    providerName: string;
+    url: string;
+}
+
 const Login = () => {
     const [showPassword, setShowPassword] = useState(false);
+    const [ssoRedirect, setSsoRedirect] = useState<SsoRedirectI | null>(null);
+    const lastCheckedEmailRef = useRef<string>('');
+    const abortControllerRef = useRef<AbortController | null>(null);
 
-    const {authenticated, login, loginError, reset} = useAuthenticationStore(
+    const {authenticated, login, loginError, mfaRequired, reset, verifyMfa} = useAuthenticationStore(
         useShallow((state) => ({
             authenticated: state.authenticated,
             login: state.login,
             loginError: state.loginError,
+            mfaRequired: state.mfaRequired,
             reset: state.reset,
+            verifyMfa: state.verifyMfa,
         }))
     );
 
@@ -44,6 +55,8 @@ const Login = () => {
     const pageLocation = useLocation();
 
     const navigate = useNavigate();
+
+    const [searchParams] = useSearchParams();
 
     const form = useForm<z.infer<typeof formSchema>>({
         defaultValues: {
@@ -67,7 +80,97 @@ const Login = () => {
         });
     };
 
+    const handleMfaVerify = async (code: string): Promise<boolean> => {
+        const account = await verifyMfa(code);
+
+        if (account) {
+            analytics.identify(account);
+
+            return true;
+        }
+
+        return false;
+    };
+
+    const handleEmailBlur = useCallback(async () => {
+        const email = form.getValues('email');
+        const atIndex = email?.indexOf('@') ?? -1;
+
+        if (!email || atIndex < 1 || atIndex >= email.length - 1) {
+            setSsoRedirect(null);
+
+            return;
+        }
+
+        if (email === lastCheckedEmailRef.current) {
+            return;
+        }
+
+        lastCheckedEmailRef.current = email;
+
+        abortControllerRef.current?.abort();
+
+        const abortController = new AbortController();
+
+        abortControllerRef.current = abortController;
+
+        try {
+            const response = await fetch('/api/sso/discover', {
+                body: JSON.stringify({email}),
+                headers: {'Content-Type': 'application/json'},
+                method: 'POST',
+                signal: AbortSignal.any([abortController.signal, AbortSignal.timeout(5000)]),
+            });
+
+            if (response.ok) {
+                const data = await response.json();
+
+                if (data.redirectUrl) {
+                    setSsoRedirect({providerName: data.providerName, url: data.redirectUrl});
+                } else {
+                    setSsoRedirect(null);
+                }
+            } else {
+                setSsoRedirect(null);
+            }
+        } catch {
+            setSsoRedirect(null);
+        }
+    }, [form]);
+
     const {from} = pageLocation.state || {from: {pathname: '/', search: pageLocation.search}};
+
+    useEffect(() => {
+        const company = searchParams.get('company');
+
+        if (company) {
+            fetch(`/api/sso/discover-by-name?company=${encodeURIComponent(company)}`)
+                .then((response) => {
+                    if (response.ok) {
+                        return response.json();
+                    }
+                })
+                .then((data) => {
+                    if (data?.redirectUrl) {
+                        window.location.href = data.redirectUrl;
+                    }
+                })
+                .catch(() => {
+                    // fall back to normal login
+                });
+        }
+    }, [searchParams]);
+
+    useEffect(() => {
+        if (searchParams.get('error') === 'oauth2') {
+            navigate('/account-error', {
+                state: {
+                    error: 'Failed to sign in with social provider. Please try again or use email/password.',
+                    fromInternalFlow: true,
+                },
+            });
+        }
+    }, [navigate, searchParams]);
 
     useEffect(() => {
         if (loginError && !authenticated) {
@@ -86,6 +189,10 @@ const Login = () => {
         return <Navigate replace to={from} />;
     }
 
+    if (mfaRequired) {
+        return <MfaVerification onBack={reset} onVerify={handleMfaVerify} />;
+    }
+
     return (
         <PublicLayoutContainer>
             <Card className="mx-auto max-w-sm rounded-xl p-6 text-start shadow-none">
@@ -102,6 +209,9 @@ const Login = () => {
                                 <Button
                                     icon={<img alt="Google logo" src={googleLogo} />}
                                     label="Continue with Google"
+                                    onClick={() => {
+                                        window.location.href = '/oauth2/authorization/google';
+                                    }}
                                     size="lg"
                                     variant="outline"
                                 />
@@ -109,6 +219,9 @@ const Login = () => {
                                 <Button
                                     icon={<img alt="Github logo" src={githubLogo} />}
                                     label="Continue with Github"
+                                    onClick={() => {
+                                        window.location.href = '/oauth2/authorization/github';
+                                    }}
                                     size="lg"
                                     variant="outline"
                                 />
@@ -143,6 +256,10 @@ const Login = () => {
                                                     id="email"
                                                     type="email"
                                                     {...field}
+                                                    onBlur={() => {
+                                                        field.onBlur();
+                                                        handleEmailBlur();
+                                                    }}
                                                 />
                                             </FormControl>
 
@@ -150,6 +267,25 @@ const Login = () => {
                                         </FormItem>
                                     )}
                                 />
+
+                                {ssoRedirect && (
+                                    <div className="rounded-lg border border-blue-200 bg-blue-50 p-3">
+                                        <p className="mb-2 text-sm text-blue-800">
+                                            Your organization uses SSO for authentication.
+                                        </p>
+
+                                        <Button
+                                            className="w-full"
+                                            icon={<ShieldCheckIcon className="size-4" />}
+                                            label={`Continue with ${ssoRedirect.providerName}`}
+                                            onClick={() => {
+                                                window.location.href = ssoRedirect.url;
+                                            }}
+                                            size="lg"
+                                            variant="outline"
+                                        />
+                                    </div>
+                                )}
 
                                 <FormField
                                     control={form.control}

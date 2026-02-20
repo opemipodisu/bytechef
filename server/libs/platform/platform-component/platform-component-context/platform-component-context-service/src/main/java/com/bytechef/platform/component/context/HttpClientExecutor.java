@@ -513,6 +513,10 @@ class HttpClientExecutor {
             .map(contentType -> {
                 String mediaType = contentType.split(";")[0].trim();
 
+                if (mediaType.equals("text/json")) {
+                    mediaType = "application/json";
+                }
+
                 return Strings.CI.equals(mediaType, responseType.getContentType()) ||
                     Strings.CI.equals(mediaType, String.valueOf(responseType.getType()));
             })

@@ -9,9 +9,12 @@ package com.bytechef.ee.ai.copilot.config;
 
 import com.agui.core.exception.AGUIException;
 import com.agui.core.state.State;
+import com.bytechef.ai.mcp.tool.automation.api.ReadProjectTools;
+import com.bytechef.ai.mcp.tool.automation.api.ReadProjectWorkflowTools;
 import com.bytechef.ai.mcp.tool.automation.impl.ProjectToolsImpl;
 import com.bytechef.ai.mcp.tool.automation.impl.ProjectWorkflowToolsImpl;
 import com.bytechef.ai.mcp.tool.platform.ComponentTools;
+import com.bytechef.ai.mcp.tool.platform.FirecrawlTools;
 import com.bytechef.ai.mcp.tool.platform.TaskTools;
 import com.bytechef.atlas.configuration.service.WorkflowService;
 import com.bytechef.config.ApplicationProperties;
@@ -20,7 +23,9 @@ import com.bytechef.config.ApplicationProperties.Ai.Copilot.OpenAi;
 import com.bytechef.ee.ai.copilot.agent.CodeEditorSpringAIAgent;
 import com.bytechef.ee.ai.copilot.agent.WorkflowEditorSpringAIAgent;
 import com.bytechef.ee.ai.copilot.model.SafeAnthropicChatModel;
+import com.bytechef.ee.ai.copilot.util.Mode;
 import com.bytechef.ee.ai.copilot.util.Source;
+import com.bytechef.platform.configuration.facade.WorkflowNodeOutputFacade;
 import com.github.mizosoft.methanol.Methanol;
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import io.micrometer.observation.ObservationRegistry;
@@ -28,10 +33,13 @@ import java.io.InputStream;
 import java.net.http.HttpClient;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import org.springframework.ai.anthropic.AnthropicChatModel;
 import org.springframework.ai.anthropic.AnthropicChatOptions;
 import org.springframework.ai.anthropic.api.AnthropicApi;
+import org.springframework.ai.chat.client.advisor.vectorstore.QuestionAnswerAdvisor;
 import org.springframework.ai.chat.memory.ChatMemory;
 import org.springframework.ai.chat.memory.InMemoryChatMemoryRepository;
 import org.springframework.ai.chat.memory.MessageWindowChatMemory;
@@ -44,6 +52,7 @@ import org.springframework.ai.openai.OpenAiEmbeddingModel;
 import org.springframework.ai.openai.OpenAiEmbeddingOptions;
 import org.springframework.ai.openai.api.OpenAiApi;
 import org.springframework.ai.retry.RetryUtils;
+import org.springframework.ai.vectorstore.VectorStore;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
@@ -69,12 +78,15 @@ public class AiCopilotConfiguration {
     private final String openAiChatModel;
     private final Double openAiChatTemperature;
     private final String openAiEmbeddingModel;
-    private final Resource systemPromptResource;
+    private final Resource systemPromptAskResource;
+    private final Resource systemPromptBuildResource;
+    private final State state = new State();
 
     @SuppressFBWarnings("EI")
     public AiCopilotConfiguration(
         ApplicationProperties applicationProperties,
-        @Value("classpath:system_prompt.txt") Resource systemPromptResource) {
+        @Value("classpath:system_prompt_ask.txt") Resource systemPromptAskResource,
+        @Value("classpath:system_prompt_build.txt") Resource systemPromptBuildResource) {
 
         ApplicationProperties.Ai.Copilot copilot = applicationProperties.getAi()
             .getCopilot();
@@ -110,7 +122,8 @@ public class AiCopilotConfiguration {
 
         this.openAiEmbeddingModel = openAiEmbeddingOptions.getModel();
 
-        this.systemPromptResource = systemPromptResource;
+        this.systemPromptAskResource = systemPromptAskResource;
+        this.systemPromptBuildResource = systemPromptBuildResource;
     }
 
     @Bean
@@ -202,22 +215,58 @@ public class AiCopilotConfiguration {
     }
 
     @Bean
-    WorkflowEditorSpringAIAgent workflowEditorSpringAIAgent(
-        ChatMemory chatMemory, ChatModel chatModel, ProjectToolsImpl projectTools,
-        ProjectWorkflowToolsImpl projectWorkflowTools, ComponentTools componentTools, TaskTools taskTools,
-        WorkflowService workflowService)
+    QuestionAnswerAdvisor questionAnswerAdvisor(VectorStore aiCopilotPgVectorStore) {
+        return QuestionAnswerAdvisor.builder(aiCopilotPgVectorStore)
+            .build();
+    }
+
+    @Bean
+    WorkflowEditorSpringAIAgent workflowEditorAskSpringAIAgent(
+        ChatMemory chatMemory, ChatModel chatModel, ReadProjectTools readProjectTools,
+        ReadProjectWorkflowTools readProjectWorkflowTools, ComponentTools componentTools, TaskTools taskTools,
+        Optional<FirecrawlTools> firecrawlTools, WorkflowService workflowService,
+        WorkflowNodeOutputFacade workflowNodeOutputFacade, QuestionAnswerAdvisor questionAnswerAdvisor)
         throws AGUIException {
 
-        String name = Source.WORKFLOW_EDITOR.name();
+        String name = Source.WORKFLOW_EDITOR.name() + "_" + Mode.ASK.name();
+
+        List<Object> tools = new ArrayList<>(
+            List.of(readProjectTools, readProjectWorkflowTools, componentTools, taskTools));
+
+        firecrawlTools.ifPresent(tools::add);
 
         return WorkflowEditorSpringAIAgent.builder()
             .agentId(name.toLowerCase())
             .chatMemory(chatMemory)
             .chatModel(chatModel)
-            .systemMessage(getSystemPrompt(systemPromptResource))
-            .state(new State())
+            .systemMessage(getSystemPrompt(systemPromptAskResource))
+            .state(state)
+            .tools(tools)
+            .advisor(questionAnswerAdvisor)
+            .workflowService(workflowService)
+            .workflowNodeOutputFacade(workflowNodeOutputFacade)
+            .build();
+    }
+
+    @Bean
+    WorkflowEditorSpringAIAgent workflowEditorBuildSpringAIAgent(
+        ChatMemory chatMemory, ChatModel chatModel, ProjectToolsImpl projectTools,
+        ProjectWorkflowToolsImpl projectWorkflowTools, ComponentTools componentTools,
+        TaskTools taskTools, WorkflowService workflowService,
+        WorkflowNodeOutputFacade workflowNodeOutputFacade)
+        throws AGUIException {
+
+        String name = Source.WORKFLOW_EDITOR.name() + "_" + Mode.BUILD.name();
+
+        return WorkflowEditorSpringAIAgent.builder()
+            .agentId(name.toLowerCase())
+            .chatMemory(chatMemory)
+            .chatModel(chatModel)
+            .systemMessage(getSystemPrompt(systemPromptBuildResource))
+            .state(state)
             .tools(List.of(projectTools, projectWorkflowTools, componentTools, taskTools))
             .workflowService(workflowService)
+            .workflowNodeOutputFacade(workflowNodeOutputFacade)
             .build();
     }
 

@@ -22,18 +22,24 @@ import static com.bytechef.component.definition.ComponentDsl.action;
 import com.bytechef.component.ai.llm.util.ModelUtils;
 import com.bytechef.component.definition.ActionContext;
 import com.bytechef.component.definition.ActionDefinition;
+import com.bytechef.component.definition.ActionDefinition.SseEmitterHandler;
 import com.bytechef.component.definition.Parameters;
 import com.bytechef.platform.component.ComponentConnection;
 import com.bytechef.platform.component.definition.AbstractActionDefinitionWrapper;
 import com.bytechef.platform.component.definition.MultipleConnectionsOutputFunction;
 import com.bytechef.platform.component.definition.MultipleConnectionsStreamPerformFunction;
 import com.bytechef.platform.component.service.ClusterElementDefinitionService;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Queue;
+import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.Flow;
+import java.util.concurrent.atomic.AtomicReference;
 import org.reactivestreams.FlowAdapters;
-import org.springframework.ai.chat.client.ChatClient;
-import org.springframework.ai.chat.client.advisor.SimpleLoggerAdvisor;
+import org.springframework.ai.chat.client.ChatClient.ChatClientRequestSpec;
+import org.springframework.ai.chat.messages.AssistantMessage;
+import org.springframework.ai.chat.model.Generation;
 import reactor.core.publisher.Flux;
 
 /**
@@ -69,32 +75,62 @@ public class AiAgentStreamChatAction extends AbstractAiAgentChatAction {
         }
     }
 
-    protected Flow.Publisher<?> perform(
+    protected SseEmitterHandler perform(
         Parameters inputParameters, Map<String, ComponentConnection> connectionParameters,
         Parameters extensions, ActionContext context) throws Exception {
 
-        ChatClient.ChatClientRequestSpec chatClientRequestSpec = getChatClientRequestSpec(
-            inputParameters, connectionParameters, extensions, context);
+        AtomicReference<SseEmitterHandler.SseEmitter> emitterReference = new AtomicReference<>();
+        Queue<Map<String, Object>> bufferedEvents = new ConcurrentLinkedQueue<>();
 
-        SimpleLoggerAdvisor simpleLoggerAdvisor = SimpleLoggerAdvisor.builder()
-            .build();
+        ToolExecutionListener toolExecutionListener = toolExecutionEvent -> {
+            Map<String, Object> eventData = new LinkedHashMap<>();
 
-        var streamResponseSpec = chatClientRequestSpec
-            .advisors(simpleLoggerAdvisor)
-            .stream();
+            eventData.put("__eventType", "tool_execution");
+            eventData.put("confidence", toolExecutionEvent.confidence());
+            eventData.put("inputs", toolExecutionEvent.inputs());
+            eventData.put("output", toolExecutionEvent.output());
+            eventData.put("reasoning", toolExecutionEvent.reasoning());
+            eventData.put("toolName", toolExecutionEvent.toolName());
+
+            SseEmitterHandler.SseEmitter sseEmitter = emitterReference.get();
+
+            if (sseEmitter == null) {
+                bufferedEvents.add(eventData);
+            } else {
+                try {
+                    sseEmitter.send(eventData);
+                } catch (Exception exception) {
+                    context.log(log -> log.warn(
+                        "Failed to send tool execution event: {}", exception.getMessage(), exception));
+                }
+            }
+        };
+
+        ChatClientRequestSpec chatClientRequestSpec = getChatClientRequestSpec(
+            inputParameters, connectionParameters, extensions, toolExecutionListener, context);
+
+        var streamResponseSpec = chatClientRequestSpec.stream();
+
+        Flow.Publisher<?> publisher;
 
         try {
             Flux<String> contentFlux = streamResponseSpec.content();
 
-            return FlowAdapters.toFlowPublisher(contentFlux);
+            publisher = FlowAdapters.toFlowPublisher(contentFlux);
         } catch (Throwable ignoredContent) {
             Flux<?> contentFlux = streamResponseSpec.chatResponse()
                 .map(chatResponse -> {
                     Object payload = chatResponse;
 
-                    String text = chatResponse.getResult()
-                        .getOutput()
-                        .getText();
+                    Generation result = chatResponse.getResult();
+
+                    if (result == null) {
+                        return payload;
+                    }
+
+                    AssistantMessage output = result.getOutput();
+
+                    String text = output.getText();
 
                     if (text != null) {
                         payload = text;
@@ -103,7 +139,60 @@ public class AiAgentStreamChatAction extends AbstractAiAgentChatAction {
                     return payload;
                 });
 
-            return FlowAdapters.toFlowPublisher(contentFlux);
+            publisher = FlowAdapters.toFlowPublisher(contentFlux);
         }
+
+        Flow.Publisher<?> effectivePublisher = publisher;
+
+        return emitter -> {
+            emitterReference.set(emitter);
+
+            Map<String, Object> bufferedEvent;
+
+            while ((bufferedEvent = bufferedEvents.poll()) != null) {
+                try {
+                    emitter.send(bufferedEvent);
+                } catch (Exception exception) {
+                    context.log(log -> log.warn(
+                        "Failed to send buffered tool execution event: {}", exception.getMessage(), exception));
+                }
+            }
+
+            effectivePublisher.subscribe(
+                new Flow.Subscriber<Object>() {
+
+                    private Flow.Subscription subscription;
+
+                    @Override
+                    public void onSubscribe(Flow.Subscription subscription) {
+                        this.subscription = subscription;
+
+                        emitter.addTimeoutListener(subscription::cancel);
+
+                        subscription.request(Long.MAX_VALUE);
+                    }
+
+                    @Override
+                    public void onNext(Object item) {
+                        try {
+                            emitter.send(item);
+                        } catch (Exception exception) {
+                            context.log(log -> log.trace(exception.getMessage(), exception));
+
+                            subscription.cancel();
+                        }
+                    }
+
+                    @Override
+                    public void onError(Throwable throwable) {
+                        emitter.error(throwable);
+                    }
+
+                    @Override
+                    public void onComplete() {
+                        emitter.complete();
+                    }
+                });
+        };
     }
 }

@@ -19,7 +19,8 @@ package com.bytechef.component.microsoft.share.point.connection;
 import static com.bytechef.component.definition.ComponentDsl.ModifiableConnectionDefinition;
 
 import com.bytechef.microsoft.commons.MicrosoftConnection;
-import java.util.List;
+import java.util.HashMap;
+import java.util.Map;
 
 /**
  * @author Monika Kušter
@@ -27,7 +28,24 @@ import java.util.List;
 public class MicrosoftSharePointConnection {
 
     public static final ModifiableConnectionDefinition CONNECTION_DEFINITION = MicrosoftConnection.createConnection(
-        (connection, context) -> List.of("Sites.Manage.All", "Sites.ReadWrite.All", "offline_access"));
+        (connection, context) -> {
+            Map<String, Boolean> map = new HashMap<>();
+
+            map.put("Files.Read", false);
+            map.put("Files.Read.All", false);
+            map.put("Files.ReadWrite", false);
+            map.put("Files.ReadWrite.All", false);
+            map.put("SharePointTenantSettings.Read.All", false);
+            map.put("SharePointTenantSettings.ReadWrite.All", false);
+            map.put("Sites.FullControl.All", false);
+            map.put("Sites.Manage.All", true);
+            map.put("Sites.Read.All", true);
+            map.put("Sites.ReadWrite.All", true);
+            map.put("Sites.Selected", false);
+            map.put("offline_access", true);
+
+            return map;
+        });
 
     private MicrosoftSharePointConnection() {
     }

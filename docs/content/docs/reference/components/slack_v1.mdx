@@ -93,6 +93,11 @@ Type: OBJECT
 }
 ```
 
+#### Find Channel ID and Timestamp
+
+To find the Channel ID, click [here](/reference/components/slack_v1#how-to-find-the-channel-id)
+
+To find the Timestamp, click [here](/reference/components/slack_v1#how-to-find-the-timestamp)
 
 ### Send Approval Message
 Name: sendApprovalMessage
@@ -161,6 +166,9 @@ Type: OBJECT
 }
 ```
 
+#### Find Channel ID
+
+To find the Channel ID, click [here](/reference/components/slack_v1#how-to-find-the-channel-id)
 
 ### Send Channel Message
 Name: sendChannelMessage
@@ -229,6 +237,9 @@ Type: OBJECT
 }
 ```
 
+#### Find Channel ID
+
+To find the Channel ID, click [here](/reference/components/slack_v1#how-to-find-the-channel-id)
 
 ### Send Direct Message
 Name: sendDirectMessage
@@ -297,6 +308,9 @@ Type: OBJECT
 }
 ```
 
+#### Find Channel ID
+
+To find the Channel ID, click [here](/reference/components/slack_v1#how-to-find-the-channel-id)
 
 
 ## Triggers
@@ -322,6 +336,9 @@ The output for this action is dynamic and may vary depending on the input parame
   "type" : "slack/v1/anyEvent"
 }
 ```
+#### How to set up trigger
+
+To find out how to set up trigger, click [here](/reference/components/slack_v1#enable-event-subscription).
 
 
 
@@ -336,6 +353,7 @@ To create a Custom Action, simply specify the desired HTTP method, path, and any
 
 # Additional Instructions
 
+<<<<<<< HEAD
 ## Connection Setup
 
 ### Create OAuth 2.0 App
@@ -365,6 +383,16 @@ To create a Custom Action, simply specify the desired HTTP method, path, and any
 <div style={{ position: 'relative', height:0, width: '100%', overflow: 'hidden', zIndex: 99999, boxSizing: 'border-box', paddingBottom: 'calc(50.05219207% + 32px)'}}>
     <iframe src="https://www.guidejar.com/embed/893e27e9-f6f7-4a07-bae8-b08169858c43?type=1&controls=on" width="100%" height="100%" style={{height:'100%', position:'absolute', inset:0}} allowFullScreen frameBorder="0"></iframe>
 </div>
+=======
+### How to find the Channel ID
+
+Open Slack and then channel (or person you want to send direct message to) you want fo find ID of. When you click on channel name you will see Channel details, and in **About** tab the lowest written value is the **Channel ID**.
+
+### How to find the Timestamp
+
+There is no other way to find the timestamp of a message than to use Slack API. So the best way to find timestamp is to use output of one of Bytechef's Slack actions.
+In the output of the Slack actions you will find `ts` property, that is timestamp that you need.
+>>>>>>> upstream/master
 
 ## Trigger Setup
 

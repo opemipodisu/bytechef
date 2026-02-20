@@ -17,7 +17,13 @@
 package com.bytechef.ai.mcp.tool.automation.impl;
 
 import com.bytechef.ai.mcp.tool.automation.api.ProjectWorkflowTools;
+<<<<<<< HEAD:server/libs/ai/mcp/mcp-tool/mcp-tool-automation/src/main/java/com/bytechef/ai/mcp/tool/automation/impl/ReadProjectWorkflowToolsImpl.java
 import com.bytechef.ai.mcp.tool.automation.api.ReadProjectWorkflowTools;
+=======
+import com.bytechef.ai.mcp.tool.automation.api.WorkflowInfo;
+import com.bytechef.ai.mcp.tool.automation.api.WorkflowValidationResult;
+import com.bytechef.ai.mcp.tool.config.ConditionalOnAiEnabled;
+>>>>>>> upstream/master:server/libs/ai/mcp/mcp-tool/mcp-tool-automation-impl/src/main/java/com/bytechef/ai/mcp/tool/automation/impl/ReadProjectWorkflowToolsImpl.java
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import java.util.List;
 import org.springframework.ai.tool.annotation.Tool;
@@ -32,7 +38,13 @@ import org.springframework.stereotype.Component;
  * @author Marko Kriskovic
  */
 @Component
+<<<<<<< HEAD:server/libs/ai/mcp/mcp-tool/mcp-tool-automation/src/main/java/com/bytechef/ai/mcp/tool/automation/impl/ReadProjectWorkflowToolsImpl.java
 public class ReadProjectWorkflowToolsImpl implements ReadProjectWorkflowTools {
+=======
+@ConditionalOnAiEnabled
+public class ReadProjectWorkflowToolsImpl {
+
+>>>>>>> upstream/master:server/libs/ai/mcp/mcp-tool/mcp-tool-automation-impl/src/main/java/com/bytechef/ai/mcp/tool/automation/impl/ReadProjectWorkflowToolsImpl.java
     private final ProjectWorkflowTools delegate;
 
     @SuppressFBWarnings("EI")
@@ -40,7 +52,6 @@ public class ReadProjectWorkflowToolsImpl implements ReadProjectWorkflowTools {
         this.delegate = projectTools;
     }
 
-    @Override
     @Tool(
         description = "Get comprehensive information about a specific workflow. Returns detailed project information including id, name, description, version, definition, project workflow id, created date, last modified date.")
     public ProjectWorkflowToolsImpl.WorkflowInfo getWorkflow(
@@ -48,13 +59,11 @@ public class ReadProjectWorkflowToolsImpl implements ReadProjectWorkflowTools {
         return delegate.getWorkflow(workflowId);
     }
 
-    @Override
     @Tool(description = "Instructions for building workflows")
     public String getWorkflowBuildInstructions() {
         return delegate.getWorkflowBuildInstructions();
     }
 
-    @Override
     @Tool(
         description = "List all workflows in a project. Returns a list of workflows with their basic information including id, name and description")
     public List<ProjectWorkflowToolsImpl.WorkflowInfo> listWorkflows(
@@ -62,7 +71,6 @@ public class ReadProjectWorkflowToolsImpl implements ReadProjectWorkflowTools {
         return delegate.listWorkflows(projectId);
     }
 
-    @Override
     @Tool(
         description = "Full-text search across workflows in projects. Returns a list of workflows matching the search query in name or description.")
     public List<ProjectWorkflowToolsImpl.WorkflowInfo> searchWorkflows(
@@ -71,7 +79,6 @@ public class ReadProjectWorkflowToolsImpl implements ReadProjectWorkflowTools {
         return delegate.searchWorkflows(query, projectId);
     }
 
-    @Override
     @Tool(
         description = "Validate a workflow configuration by checking its structure, properties and outputs against the task definitions. Returns validation results with any errors found")
     public ProjectWorkflowToolsImpl.WorkflowValidationResult validateWorkflow(

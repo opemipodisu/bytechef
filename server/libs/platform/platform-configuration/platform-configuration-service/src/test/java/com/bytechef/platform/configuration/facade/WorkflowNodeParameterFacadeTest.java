@@ -881,6 +881,37 @@ public class WorkflowNodeParameterFacadeTest {
     }
 
     @Test
+    void testHasExpressionVariableIgnoresStringLiterals() {
+        // Test that parameter names inside string literals are not matched (GitHub issue #3964)
+        // When option value equals parameter name, should not match the string literal
+
+        // Should return false when parameter name only appears inside single-quoted string
+        assertFalse(WorkflowNodeParameterFacadeImpl.hasExpressionVariable("otherParam == 'type'", "type"));
+        assertFalse(WorkflowNodeParameterFacadeImpl.hasExpressionVariable("field == 'value'", "value"));
+
+        // Should return false when parameter name only appears inside double-quoted string
+        assertFalse(WorkflowNodeParameterFacadeImpl.hasExpressionVariable("otherParam == \"type\"", "type"));
+
+        // Should return true when parameter name appears as variable (left side of comparison)
+        assertTrue(WorkflowNodeParameterFacadeImpl.hasExpressionVariable("type == 'type'", "type"));
+        assertTrue(WorkflowNodeParameterFacadeImpl.hasExpressionVariable("value == 'someValue'", "value"));
+
+        // Should return true when parameter name appears as variable even with same value in string
+        assertTrue(WorkflowNodeParameterFacadeImpl.hasExpressionVariable("param == 'param'", "param"));
+
+        // Should return false when parameter name only appears in the string value part
+        assertFalse(WorkflowNodeParameterFacadeImpl.hasExpressionVariable("someField == 'paramName'", "paramName"));
+
+        // Should handle escaped quotes in string literals
+        assertFalse(WorkflowNodeParameterFacadeImpl.hasExpressionVariable("field == 'it\\'s'", "s"));
+        assertFalse(
+            WorkflowNodeParameterFacadeImpl.hasExpressionVariable("field == \"He said \\\"hello\\\"\"", "hello"));
+
+        // Should still match variables outside escaped quote strings
+        assertTrue(WorkflowNodeParameterFacadeImpl.hasExpressionVariable("hello == 'He said \\\"hello\\\"'", "hello"));
+    }
+
+    @Test
     void testHasExpressionVariableWithIndexesEdgeCases() {
         List<Integer> emptyIndexes = List.of();
         List<Integer> multipleIndexes = List.of(0, 1, 2);
@@ -3339,6 +3370,168 @@ public class WorkflowNodeParameterFacadeTest {
             assertNotNull(resultNestedProperty);
             assertEquals(value, resultNestedProperty.get("childproperty"));
 
+            verify(workflowService).update(anyString(), anyString(), anyInt());
+        }
+    }
+
+    @Test
+    void testDeleteWorkflowNodeParameterRemovesChildDynamicPropertyTypes() {
+        // Given
+        String workflowId = "workflow1";
+        String workflowNodeName = "task1";
+        String parameterPath = "value[0]";
+
+        ActionDefinition actionDefinition = mock(ActionDefinition.class);
+
+        when(actionDefinition.getProperties()).thenReturn(new ArrayList<>());
+        when(actionDefinitionService.getActionDefinition(anyString(), anyInt(), anyString()))
+            .thenReturn(actionDefinition);
+
+        try (MockedStatic<JsonUtils> mockedJsonUtils = mockStatic(JsonUtils.class)) {
+            List<Object> valueList = new ArrayList<>();
+            Map<String, Object> valueItem = new HashMap<>();
+
+            valueItem.put("arr", List.of(Map.of("arr1", List.of(Map.of("str 1", "hello")))));
+
+            valueList.add(valueItem);
+
+            Map<String, Object> parameters = new HashMap<>();
+
+            parameters.put("type", "ARRAY");
+            parameters.put("value", valueList);
+
+            Map<String, Object> dynamicPropertyTypes = new HashMap<>();
+
+            dynamicPropertyTypes.put("value[0].arr", "ARRAY");
+            dynamicPropertyTypes.put("value[0].arr[0].arr1", "ARRAY");
+            dynamicPropertyTypes.put("value[0].arr[0].arr1[0].str 1", "STRING");
+
+            Map<String, Object> uiMetadata = new HashMap<>();
+
+            uiMetadata.put("dynamicPropertyTypes", dynamicPropertyTypes);
+
+            Map<String, Object> metadata = new HashMap<>();
+
+            metadata.put("ui", uiMetadata);
+
+            Map<String, Object> task = new HashMap<>();
+
+            task.put("name", workflowNodeName);
+            task.put("type", "component/v1/action");
+            task.put("parameters", parameters);
+            task.put("metadata", metadata);
+
+            List<Map<String, Object>> tasks = new ArrayList<>();
+
+            tasks.add(task);
+
+            Map<String, Object> definitionMap = new HashMap<>();
+
+            definitionMap.put("tasks", tasks);
+
+            mockedJsonUtils.when(() -> JsonUtils.readMap(anyString()))
+                .thenReturn(definitionMap);
+            mockedJsonUtils.when(() -> JsonUtils.writeWithDefaultPrettyPrinter(any()))
+                .thenReturn("{}");
+
+            Workflow workflow = mock(Workflow.class);
+
+            when(workflow.getId()).thenReturn(workflowId);
+            when(workflow.getVersion()).thenReturn(1);
+            when(workflow.getDefinition()).thenReturn("{}");
+            when(workflowService.getWorkflow(workflowId)).thenReturn(workflow);
+            when(workflowTestConfigurationService.getWorkflowTestConfigurationInputs(workflowId, 0))
+                .thenReturn(Map.of());
+
+            // When
+            ParameterResultDTO result = workflowNodeParameterFacade.deleteWorkflowNodeParameter(
+                workflowId, workflowNodeName, parameterPath, 0);
+
+            // Then
+            assertNotNull(result);
+            assertTrue(dynamicPropertyTypes.isEmpty());
+            verify(workflowService).update(anyString(), anyString(), anyInt());
+        }
+    }
+
+    @Test
+    void testDeleteWorkflowNodeParameterReindexesSiblingChildDynamicPropertyTypes() {
+        // Given
+        String workflowId = "workflow1";
+        String workflowNodeName = "task1";
+        String parameterPath = "value[0]";
+
+        ActionDefinition actionDefinition = mock(ActionDefinition.class);
+
+        when(actionDefinition.getProperties()).thenReturn(new ArrayList<>());
+        when(actionDefinitionService.getActionDefinition(anyString(), anyInt(), anyString()))
+            .thenReturn(actionDefinition);
+
+        try (MockedStatic<JsonUtils> mockedJsonUtils = mockStatic(JsonUtils.class)) {
+            List<Object> valueList = new ArrayList<>();
+
+            valueList.add(Map.of("field", "first"));
+            valueList.add(Map.of("field", "second"));
+
+            Map<String, Object> parameters = new HashMap<>();
+
+            parameters.put("type", "ARRAY");
+            parameters.put("value", valueList);
+
+            Map<String, Object> dynamicPropertyTypes = new HashMap<>();
+
+            dynamicPropertyTypes.put("value[0].field", "STRING");
+            dynamicPropertyTypes.put("value[1].field", "STRING");
+            dynamicPropertyTypes.put("value[1].nested[0].sub", "NUMBER");
+
+            Map<String, Object> uiMetadata = new HashMap<>();
+
+            uiMetadata.put("dynamicPropertyTypes", dynamicPropertyTypes);
+
+            Map<String, Object> metadata = new HashMap<>();
+
+            metadata.put("ui", uiMetadata);
+
+            Map<String, Object> task = new HashMap<>();
+
+            task.put("name", workflowNodeName);
+            task.put("type", "component/v1/action");
+            task.put("parameters", parameters);
+            task.put("metadata", metadata);
+
+            List<Map<String, Object>> tasks = new ArrayList<>();
+
+            tasks.add(task);
+
+            Map<String, Object> definitionMap = new HashMap<>();
+
+            definitionMap.put("tasks", tasks);
+
+            mockedJsonUtils.when(() -> JsonUtils.readMap(anyString()))
+                .thenReturn(definitionMap);
+            mockedJsonUtils.when(() -> JsonUtils.writeWithDefaultPrettyPrinter(any()))
+                .thenReturn("{}");
+
+            Workflow workflow = mock(Workflow.class);
+
+            when(workflow.getId()).thenReturn(workflowId);
+            when(workflow.getVersion()).thenReturn(1);
+            when(workflow.getDefinition()).thenReturn("{}");
+            when(workflowService.getWorkflow(workflowId)).thenReturn(workflow);
+            when(workflowTestConfigurationService.getWorkflowTestConfigurationInputs(workflowId, 0))
+                .thenReturn(Map.of());
+
+            // When
+            ParameterResultDTO result = workflowNodeParameterFacade.deleteWorkflowNodeParameter(
+                workflowId, workflowNodeName, parameterPath, 0);
+
+            // Then
+            assertNotNull(result);
+            assertEquals(2, dynamicPropertyTypes.size());
+            assertTrue(dynamicPropertyTypes.containsKey("value[0].field"));
+            assertTrue(dynamicPropertyTypes.containsKey("value[0].nested[0].sub"));
+            assertFalse(dynamicPropertyTypes.containsKey("value[1].field"));
+            assertFalse(dynamicPropertyTypes.containsKey("value[1].nested[0].sub"));
             verify(workflowService).update(anyString(), anyString(), anyInt());
         }
     }

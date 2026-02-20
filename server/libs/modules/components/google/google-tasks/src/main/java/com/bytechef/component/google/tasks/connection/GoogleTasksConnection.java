@@ -18,7 +18,7 @@ package com.bytechef.component.google.tasks.connection;
 
 import com.bytechef.component.definition.ComponentDsl.ModifiableConnectionDefinition;
 import com.bytechef.google.commons.GoogleConnection;
-import java.util.List;
+import java.util.Map;
 
 /**
  * @author Marija Horvat
@@ -30,5 +30,9 @@ public class GoogleTasksConnection {
 
     public static final ModifiableConnectionDefinition CONNECTION_DEFINITION = GoogleConnection.createConnection(
         "https://tasks.googleapis.com/tasks/v1",
-        (connection, context) -> List.of("https://www.googleapis.com/auth/tasks"));
+        1,
+        "",
+        (connection, context) -> Map.of(
+            "https://www.googleapis.com/auth/tasks", true,
+            "https://www.googleapis.com/auth/tasks.readonly", true));
 }

@@ -12,6 +12,10 @@ paths:
       description: "Returns all deals."
       operationId: "getDeals"
       x-ai-agent-tool: true
+      security:
+        - "oauth2":
+            - "deals:read"
+            - "users:read"
       tags:
         - "Deals"
       parameters:
@@ -21,18 +25,21 @@ paths:
           schema:
             type: "integer"
             title: "User ID"
+            x-dynamic-options: true
         - in: "query"
           name: "filter_id"
           description: "ID of the filter to use."
           schema:
             type: "integer"
             title: "Filter ID"
+            x-dynamic-options: true
         - in: "query"
           name: "stage_id"
           description: "Deals within the given stage will be returned."
           schema:
             type: "integer"
             title: "Stage ID"
+            x-dynamic-options: true
         - in: "query"
           name: "status"
           schema:
@@ -102,6 +109,11 @@ paths:
       description: "Adds a new deal."
       operationId: "addDeal"
       x-ai-agent-tool: true
+      security:
+        - "oauth2":
+            - "users:read"
+            - "contacts:read"
+            - "deals:full"
       tags:
         - "Deals"
       requestBody:
@@ -127,22 +139,27 @@ paths:
                   type: "integer"
                   title: "User ID"
                   description: "ID of the user which will be the owner of the created deal. If not provided, the user making the request will be used."
+                  x-dynamic-options: true
                 person_id:
                   type: "integer"
                   title: "Person ID"
                   description: "ID of the person which this deal will be linked to. This property is required unless `org_id` is specified."
+                  x-dynamic-options: true
                 org_id:
                   type: "integer"
                   title: "Organization ID"
                   description: "ID of the organization which this deal will be linked to. This property is required unless `person_id` is specified."
+                  x-dynamic-options: true
                 pipeline_id:
                   type: "integer"
                   title: "Pipeline ID"
                   description: "Id of the pipeline this deal will be added to. By default, the deal will be added to the first stage of the specified pipeline. Please note that `pipeline_id` and `stage_id`\
                   \ should not be used together as `pipeline_id` will be ignored."
+                  x-dynamic-options: true
                 stage_id:
                   type: "integer"
                   title: "Stage ID"
+                  x-dynamic-options: true
                   description: "Stage this deal will be added to.\
                   \ Please note that a pipeline will be assigned automatically\
                   \ based on the `stage_id`. If omitted, the deal will be placed\
@@ -219,6 +236,10 @@ paths:
       x-ai-agent-tool: true
       tags:
         - "Deals"
+      security:
+        - "oauth2":
+            - "contacts:read"
+            - "deals:read"
       parameters:
         - in: "query"
           name: "term"
@@ -245,12 +266,14 @@ paths:
           schema:
             type: "integer"
             title: "Person ID"
+            x-dynamic-options: true
           description: "Will filter deals by the provided person."
         - in: "query"
           name: "organization_id"
           schema:
             type: "integer"
             title: "Organization ID"
+            x-dynamic-options: true
           description: "Will filter deals by the provided organization."
         - in: "query"
           name: "status"
@@ -319,22 +342,26 @@ paths:
                               type: "string"
                             status:
                               type: "string"
-  /deals/{id}:
+  /deals/{deal_id}:
     delete:
       summary: "Delete Deal"
       description: "Marks a deal as deleted. After 30 days, the deal will be permanently deleted."
       operationId: "deleteDeal"
       x-ai-agent-tool: true
+      security:
+        - "oauth2":
+            - "deals:full"
       tags:
         - "Deals"
       parameters:
         - in: "path"
-          name: "id"
-          description: "Id of the deal to delete."
+          name: "deal_id"
+          description: "ID of the deal to delete."
           required: true
           schema:
             type: "integer"
             title: "Deal ID"
+            x-dynamic-options: true
       responses:
         200:
           description: "Delete deal"
@@ -355,13 +382,18 @@ paths:
       x-ai-agent-tool: true
       tags:
         - "Deals"
+      security:
+        - "oauth2":
+            - "deals:read"
       parameters:
         - in: "path"
-          name: "id"
+          name: "deal_id"
           required: true
           schema:
             type: "integer"
-            title: "Deal"
+            title: "Deal ID"
+            description: "ID of the deal to get details."
+            x-dynamic-options: true
       responses:
         200:
           description: "Successful"
@@ -414,6 +446,12 @@ paths:
       description: "Returns multiple leads. Leads are sorted by the time they were created, from oldest to newest."
       operationId: "getLeads"
       x-ai-agent-tool: true
+      security:
+        - "oauth2":
+            - "leads:read"
+            - "users:read"
+            - "contacts:read"
+            - "deals:read"
       parameters:
         - in: "query"
           name: "archived_status"
@@ -431,6 +469,7 @@ paths:
           schema:
             type: "integer"
             title: "Owner iD"
+            x-dynamic-options: true
         - in: "query"
           name: "person_id"
           description: "If supplied, only leads matching the given person will be returned.\
@@ -438,6 +477,7 @@ paths:
           schema:
             type: "integer"
             title: "Person ID"
+            x-dynamic-options: true
         - in: "query"
           name: "organization_id"
           description: "If supplied, only leads matching the given organization will\
@@ -446,12 +486,14 @@ paths:
           schema:
             type: "integer"
             title: "Organization ID"
+            x-dynamic-options: true
         - in: "query"
           name: "filter_id"
           description: "Filter to use"
           schema:
             type: "integer"
             title: "Filter ID"
+            x-dynamic-options: true
         - in: "query"
           name: "sort"
           description: "The field names and sorting mode separated by a comma. Only first-level field keys are supported (no nested keys)."
@@ -506,6 +548,11 @@ paths:
       description: "Creates a lead. A lead always has to be linked to a person or an organization or both."
       operationId: "addLead"
       x-ai-agent-tool: true
+      security:
+        - "oauth2":
+            - "leads:full"
+            - "users:read"
+            - "contacts:read"
       requestBody:
         content:
           application/json:
@@ -522,10 +569,12 @@ paths:
                   type: "integer"
                   title: "Owner ID"
                   description: "User which will be the owner of the created lead."
+                  x-dynamic-options: true
                 label_ids:
                   type: "array"
                   title: "Lead Labels IDs"
                   description: "ID of the labels which will be associated with the lead."
+                  x-dynamic-options: true
                   items:
                     type: "string"
                     format: "uuid"
@@ -533,10 +582,12 @@ paths:
                   type: "integer"
                   title: "Person ID"
                   description: "Person which this lead will be linked to."
+                  x-dynamic-options: true
                 organization_id:
                   type: "integer"
                   title: "Organization ID"
                   description: "Organization which this lead will be linked to."
+                  x-dynamic-options: true
                 value:
                   type: "object"
                   description: "The potential value of the lead"
@@ -548,6 +599,7 @@ paths:
                       type: "number"
                     currency:
                       type: "string"
+                      x-dynamic-options: true
                 expected_close_date:
                   type: "string"
                   format: "date"
@@ -581,7 +633,7 @@ paths:
                         format: "date"
                       person_id:
                         type: "integer"
-  /leads/{id}:
+  /leads/{lead_id}:
     get:
       tags:
         - "Leads"
@@ -589,14 +641,19 @@ paths:
       description: "Returns details of a specific lead. "
       operationId: "getLeadDetails"
       x-ai-agent-tool: true
+      security:
+        - "oauth2":
+            - "leads:read"
       parameters:
         - in: "path"
-          name: "id"
+          name: "lead_id"
           required: true
           schema:
             title: "Lead ID"
             type: "string"
             format: "uuid"
+            description: "ID of the lead to get details."
+            x-dynamic-options: true
       responses:
         200:
           description: "Successful response containing payload in the `data` field"
@@ -633,15 +690,19 @@ paths:
       description: "Deletes a specific lead."
       operationId: "deleteLead"
       x-ai-agent-tool: true
+      security:
+        - "oauth2":
+            - "leads:full"
       parameters:
         - in: "path"
-          name: "id"
-          description: "The ID of the lead"
+          name: "lead_id"
+          description: "ID of the lead to delete."
           required: true
           schema:
             type: "string"
             format: "uuid"
             title: "Lead ID"
+            x-dynamic-options: true
       responses:
         200:
           description: "Successful response with id value only. Used in DELETE calls."
@@ -663,6 +724,10 @@ paths:
       x-ai-agent-tool: true
       tags:
         - "Leads"
+      security:
+        - "oauth2":
+            - "leads:read"
+            - "contacts:read"
       parameters:
         - in: "query"
           name: "term"
@@ -691,12 +756,14 @@ paths:
           schema:
             type: "integer"
             title: "Person ID"
+            x-dynamic-options: true
           description: "Will filter leads by the provided person ID."
         - in: "query"
           name: "organization_id"
           schema:
             type: "integer"
             title: "Organization ID"
+            x-dynamic-options: true
           description: "Will filter leads by the provided organization ID."
         - in: "query"
           name: "include_fields"
@@ -747,18 +814,25 @@ paths:
       x-ai-agent-tool: true
       tags:
         - "Organizations"
+      security:
+        - "oauth2":
+            - "contacts:read"
+            - "users:read"
+            - "deals:read"
       parameters:
         - in: "query"
           name: "user_id"
           schema:
             title: "User ID"
             type: "integer"
+            x-dynamic-options: true
           description: "Organizations owned by the given user will be returned. However, `filter_id` takes precedence over `user_id` when both are supplied."
         - in: "query"
           name: "filter_id"
           schema:
             title: "Filter ID"
             type: "integer"
+            x-dynamic-options: true
           description: "Filter to use"
         - in: "query"
           name: "first_char"
@@ -804,6 +878,10 @@ paths:
       description: "Adds a new organization."
       operationId: "addOrganization"
       x-ai-agent-tool: true
+      security:
+        - "oauth2":
+            - "contacts:full"
+            - "users:read"
       tags:
         - "Organizations"
       requestBody:
@@ -822,6 +900,7 @@ paths:
                   type: "integer"
                   description: "ID of the user who will be marked as the owner of this organization."
                   title: "Owner ID"
+                  x-dynamic-options: true
       responses:
         201:
           description: "Success"
@@ -858,6 +937,9 @@ paths:
       x-ai-agent-tool: true
       tags:
         - "Organizations"
+      security:
+        - "oauth2":
+            - "contacts:read"
       parameters:
         - in: "query"
           name: "term"
@@ -913,22 +995,26 @@ paths:
                                   type: "string"
                             name:
                               type: "string"
-  /organizations/{id}:
+  /organizations/{organization_id}:
     delete:
       summary: "Delete Organization"
       description: "Marks an organization as deleted. After 30 days, the organization will be permanently deleted."
       operationId: "deleteOrganization"
       x-ai-agent-tool: true
+      security:
+        - "oauth2":
+            - "contacts:full"
       tags:
         - "Organizations"
       parameters:
         - in: "path"
-          name: "id"
-          description: "Organization to delete"
+          name: "organization_id"
+          description: "ID of the organization to delete."
           required: true
           schema:
-            title: "Organization"
+            title: "Organization ID"
             type: "integer"
+            x-dynamic-options: true
       responses:
         200:
           description: "Success"
@@ -949,14 +1035,18 @@ paths:
       x-ai-agent-tool: true
       tags:
         - "Organizations"
+      security:
+        - "oauth2":
+            - "contacts:read"
       parameters:
         - in: "path"
-          name: "id"
-          description: "Organization to get details."
+          name: "organization_id"
+          description: "ID of the organization to get details."
           required: true
           schema:
             type: "integer"
-            title: "Organizaton"
+            title: "Organizaton ID"
+            x-dynamic-options: true
       responses:
         200:
           description: "Success"
@@ -989,6 +1079,11 @@ paths:
       description: "Returns all persons."
       operationId: "getPersons"
       x-ai-agent-tool: true
+      security:
+        - "oauth2":
+            - "contacts:read"
+            - "deals:read"
+            - "users:read"
       tags:
         - "Persons"
       parameters:
@@ -997,12 +1092,14 @@ paths:
           schema:
             title: "User ID"
             type: "integer"
+            x-dynamic-options: true
           description: "Persons owned by the given user will be returned. However, `filter_id` takes precedence over `user_id` when both are supplied."
         - in: "query"
           name: "filter_id"
           schema:
             title: "Filter ID"
             type: "integer"
+            x-dynamic-options: true
           description: "Filter to use."
         - in: "query"
           name: "first_char"
@@ -1080,6 +1177,10 @@ paths:
       description: "Adds a new person."
       operationId: "addPerson"
       x-ai-agent-tool: true
+      security:
+        - "oauth2":
+            - "contacts:full"
+            - "users:read"
       tags:
         - "Persons"
       requestBody:
@@ -1098,10 +1199,12 @@ paths:
                   type: "integer"
                   title: "Owner ID"
                   description: "ID of the user who will be marked as the owner of this person."
+                  x-dynamic-options: true
                 org_id:
                   type: "integer"
                   title: "Organization ID"
                   description: "ID of the organization this person will belong to."
+                  x-dynamic-options: true
                 email:
                   type: "array"
                   description: "An email addresses related to the person."
@@ -1213,6 +1316,9 @@ paths:
       x-ai-agent-tool: true
       tags:
         - "Persons"
+      security:
+        - "oauth2":
+            - "contacts:read"
       parameters:
         - in: "query"
           name: "term"
@@ -1242,6 +1348,7 @@ paths:
           schema:
             type: "integer"
             title: "Organization ID"
+            x-dynamic-options: true
           description: "Will filter persons by the provided organization."
       responses:
         200:
@@ -1305,7 +1412,7 @@ paths:
                                     type: "boolean"
                                   label:
                                     type: "string"
-  /persons/{id}:
+  /persons/{person_id}:
     delete:
       summary: "Delete Person"
       description: "Marks a person as deleted. After 30 days, the person will be permanently deleted."
@@ -1313,14 +1420,18 @@ paths:
       x-ai-agent-tool: true
       tags:
         - "Persons"
+      security:
+        - "oauth2":
+            - "contacts:full"
       parameters:
         - in: "path"
-          name: "id"
-          description: "Person to delete"
+          name: "person_id"
+          description: "ID of the person to delete."
           required: true
           schema:
-            title: "Person"
+            title: "Person ID"
             type: "integer"
+            x-dynamic-options: true
       responses:
         "200":
           description: "Success"
@@ -1341,14 +1452,18 @@ paths:
       x-ai-agent-tool: true
       tags:
         - "Persons"
+      security:
+        - "oauth2":
+            - "contacts:read"
       parameters:
         - in: "path"
-          name: "id"
-          description: "Person to get details"
+          name: "person_id"
+          description: "ID of the person to get details."
           required: true
           schema:
-            title: "Person"
+            title: "Person ID"
             type: "integer"
+            x-dynamic-options: true
       responses:
         200:
           description: "Success"
@@ -1416,35 +1531,31 @@ components:
           tokenUrl: "https://oauth.pipedrive.com/oauth/token"
           refreshUrl: "https://oauth.pipedrive.com/oauth/token"
           scopes:
-            deals:read: "Read most data about deals and related entities."
-            deals:full: "Create, read, update and delete deals, its participants and\
-              \ followers."
-            goals:read: "Read data on all goals."
-            goals:full: "Create, read, update and delete goals."
-            leads:read: "Read leads and leads labels."
-            leads:full: "Create, read, update and delete leads and leads labels"
-            activities:read: "Read activities, its fields and types; all files and\
-              \ filters."
-            activities:full: "Create, read, update and delete activities and all files\
-              \ and filters."
-            contacts:read: "Read data about persons and organizations, their related\
-              \ fields and followers."
-            contacts:full: "Create, read, update and delete persons and organizations\
-              \ and their followers."
-            admin: "Allows to do many things that an administrator can do in a Pipedrive\
-              \ company account."
-            recents:read: "Read all recent changes occured in an account."
-            search:read: "Search across the account for deals, persons, organizations,\
-              \ files and products and see details about the returned results."
-            mail:read: "Read mail threads and messages."
-            mail:full: "Read, update and delete mail threads. Also grants read access\
-              \ to mail messages."
-            products:read: "Read products, its fields, files, followers and products\
-              \ connected to a deal."
-            products:full: "Create, read, update and delete products and its fields;\
-              \ add products to deals"
-            users:read: "Read data about users (people with access to a Pipedrive\
-              \ account), their permissions, roles and followers, as well as about\
-              \ legacy teams."
-            base: "Read settings of the authorized user and currencies in an account."
-            phone-integration: "Create, read and delete call logs and its audio recordings."
+            admin: ""
+            activities:full: ""
+            activities:read: ""
+            base: ""
+            contact-fields:full: ""
+            contacts:full: ""
+            contacts:read: ""
+            deal-fields:full: ""
+            deals:full: ""
+            deals:read: ""
+            goals:full: ""
+            goals:read: ""
+            leads:full: ""
+            leads:read: ""
+            mail:full: ""
+            mail:read: ""
+            messengers-integration: ""
+            phone-integration: ""
+            products:full: ""
+            products:read: ""
+            projects:full: ""
+            projects:read: ""
+            recents:read: ""
+            search:read: ""
+            users:read: ""
+            video-calls: ""
+            webhooks:full: ""
+            webhooks:read: ""

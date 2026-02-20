@@ -23,16 +23,32 @@ import com.bytechef.config.ApplicationProperties.Security;
 import com.bytechef.config.ApplicationProperties.Security.RememberMe;
 import com.bytechef.platform.security.constant.AuthorityConstants;
 import com.bytechef.platform.security.web.config.AuthorizeHttpRequestContributor;
+<<<<<<< HEAD
+=======
+import com.bytechef.platform.security.web.config.OAuth2LoginCustomizer;
+import com.bytechef.platform.security.web.config.Saml2LoginCustomizer;
+>>>>>>> upstream/master
 import com.bytechef.platform.security.web.config.SecurityConfigurerContributor;
 import com.bytechef.platform.security.web.config.SpaWebFilterContributor;
 import com.bytechef.security.web.filter.CookieCsrfFilter;
 import com.bytechef.security.web.filter.SpaWebFilter;
+<<<<<<< HEAD
+=======
+import com.bytechef.security.web.filter.TwoFactorVerificationFilter;
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
+>>>>>>> upstream/master
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.function.Supplier;
+<<<<<<< HEAD
 import org.apache.commons.lang3.StringUtils;
+=======
+import org.apache.commons.lang3.Strings;
+import org.springframework.beans.factory.ObjectProvider;
+>>>>>>> upstream/master
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Profile;
@@ -78,17 +94,38 @@ public class SecurityConfiguration {
 
     private final AuthenticationFailureHandler authenticationFailureHandler;
     private final AuthenticationSuccessHandler authenticationSuccessHandler;
+<<<<<<< HEAD
+=======
+    private final List<OAuth2LoginCustomizer> oAuth2LoginCustomizers;
+    private final PasswordEncoder passwordEncoder;
+>>>>>>> upstream/master
     private final RememberMeServices rememberMeServices;
+    private final List<Saml2LoginCustomizer> saml2LoginCustomizers;
     private final Security security;
+    private final ObjectProvider<TwoFactorVerificationFilter> twoFactorVerificationFilterProvider;
 
     public SecurityConfiguration(
         ApplicationProperties applicationProperties, AuthenticationFailureHandler authenticationFailureHandler,
+<<<<<<< HEAD
         AuthenticationSuccessHandler authenticationSuccessHandler, RememberMeServices rememberMeServices) {
 
         this.authenticationFailureHandler = authenticationFailureHandler;
         this.authenticationSuccessHandler = authenticationSuccessHandler;
+=======
+        AuthenticationSuccessHandler authenticationSuccessHandler,
+        ObjectProvider<List<OAuth2LoginCustomizer>> oAuth2LoginCustomizersProvider, PasswordEncoder passwordEncoder,
+        RememberMeServices rememberMeServices, ObjectProvider<List<Saml2LoginCustomizer>> saml2LoginCustomizersProvider,
+        ObjectProvider<TwoFactorVerificationFilter> twoFactorVerificationFilterProvider) {
+
+        this.authenticationFailureHandler = authenticationFailureHandler;
+        this.authenticationSuccessHandler = authenticationSuccessHandler;
+        this.oAuth2LoginCustomizers = oAuth2LoginCustomizersProvider.getIfAvailable(List::of);
+        this.passwordEncoder = passwordEncoder;
+>>>>>>> upstream/master
         this.rememberMeServices = rememberMeServices;
+        this.saml2LoginCustomizers = saml2LoginCustomizersProvider.getIfAvailable(List::of);
         this.security = applicationProperties.getSecurity();
+        this.twoFactorVerificationFilterProvider = twoFactorVerificationFilterProvider;
     }
 
     /**
@@ -163,6 +200,25 @@ public class SecurityConfiguration {
         List<SpaWebFilterContributor> spaWebFilterContributors)
         throws Exception {
 
+<<<<<<< HEAD
+=======
+        if (!oAuth2LoginCustomizers.isEmpty() || !saml2LoginCustomizers.isEmpty()) {
+            List<String> matchers = new ArrayList<>(List.of("/api/**", "/graphql"));
+
+            if (!oAuth2LoginCustomizers.isEmpty()) {
+                matchers.addAll(List.of("/oauth2/**", "/login/oauth2/**"));
+            }
+
+            if (!saml2LoginCustomizers.isEmpty()) {
+                matchers.addAll(List.of("/saml2/**", "/login/saml2/**"));
+            }
+
+            http.securityMatcher(matchers.toArray(new String[0]));
+        } else {
+            http.securityMatcher("/api/**", "/graphql");
+        }
+
+>>>>>>> upstream/master
         http
             .securityMatcher("/api/**", "/graphql")
             .cors(withDefaults())
@@ -175,11 +231,18 @@ public class SecurityConfiguration {
                     .ignoringRequestMatchers(request -> Objects.equals(request.getMethod(), "OPTIONS"))
                     // For internal calls from the swagger UI in the dev profile
                     .ignoringRequestMatchers(request -> environment.acceptsProfiles(Profiles.of("dev")) &&
-                        StringUtils.contains(request.getHeader("Referer"), "/swagger-ui/"));
+                        Strings.CS.contains(request.getHeader("Referer"), "/swagger-ui/"));
             });
 
         http.addFilterAfter(new SpaWebFilter(spaWebFilterContributors), BasicAuthenticationFilter.class)
             .addFilterAfter(new CookieCsrfFilter(), BasicAuthenticationFilter.class);
+
+        TwoFactorVerificationFilter twoFactorVerificationFilter =
+            twoFactorVerificationFilterProvider.getIfAvailable();
+
+        if (twoFactorVerificationFilter != null) {
+            http.addFilterAfter(twoFactorVerificationFilter, BasicAuthenticationFilter.class);
+        }
 
         http
             .headers(headers -> headers
@@ -224,6 +287,17 @@ public class SecurityConfiguration {
                 .logoutSuccessHandler(new HttpStatusReturningLogoutSuccessHandler())
                 .permitAll());
 
+<<<<<<< HEAD
+=======
+        for (OAuth2LoginCustomizer oAuth2LoginCustomizer : oAuth2LoginCustomizers) {
+            oAuth2LoginCustomizer.customize(http);
+        }
+
+        for (Saml2LoginCustomizer saml2LoginCustomizer : saml2LoginCustomizers) {
+            saml2LoginCustomizer.customize(http);
+        }
+
+>>>>>>> upstream/master
         for (SecurityConfigurerContributor securityConfigurerContributor : securityConfigurerContributors) {
 
             http.with(securityConfigurerContributor.getSecurityConfigurerAdapter(), withDefaults());

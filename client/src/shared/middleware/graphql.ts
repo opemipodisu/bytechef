@@ -1,5 +1,5 @@
 import { endpointUrl, fetchParams } from './config';
-import { useMutation, useQuery, UseMutationOptions, UseQueryOptions } from '@tanstack/react-query';
+import { useQuery, useMutation, UseQueryOptions, UseMutationOptions } from '@tanstack/react-query';
 export type Maybe<T> = T | null;
 export type InputMaybe<T> = Maybe<T>;
 export type Exact<T extends { [key: string]: unknown }> = { [K in keyof T]: T[K] };
@@ -96,6 +96,25 @@ export type ApiKey = {
   lastUsedDate?: Maybe<Scalars['Long']['output']>;
   name?: Maybe<Scalars['String']['output']>;
   secretKey?: Maybe<Scalars['String']['output']>;
+};
+
+export type ApprovalTask = {
+  __typename?: 'ApprovalTask';
+  createdBy?: Maybe<Scalars['String']['output']>;
+  createdDate?: Maybe<Scalars['String']['output']>;
+  description?: Maybe<Scalars['String']['output']>;
+  id: Scalars['ID']['output'];
+  lastModifiedBy?: Maybe<Scalars['String']['output']>;
+  lastModifiedDate?: Maybe<Scalars['String']['output']>;
+  name: Scalars['String']['output'];
+  version: Scalars['Int']['output'];
+};
+
+export type ApprovalTaskInput = {
+  description?: InputMaybe<Scalars['String']['input']>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+  name: Scalars['String']['input'];
+  version?: InputMaybe<Scalars['Int']['input']>;
 };
 
 export type ArrayProperty = Property & {
@@ -499,6 +518,60 @@ export type Help = {
   documentationUrl?: Maybe<Scalars['String']['output']>;
 };
 
+<<<<<<< HEAD
+=======
+export enum HttpMethod {
+  Delete = 'DELETE',
+  Get = 'GET',
+  Patch = 'PATCH',
+  Post = 'POST',
+  Put = 'PUT'
+}
+
+export type IdentityProviderInput = {
+  autoProvision?: InputMaybe<Scalars['Boolean']['input']>;
+  clientId?: InputMaybe<Scalars['String']['input']>;
+  clientSecret?: InputMaybe<Scalars['String']['input']>;
+  defaultAuthority?: InputMaybe<Scalars['String']['input']>;
+  domains: Array<Scalars['String']['input']>;
+  enabled?: InputMaybe<Scalars['Boolean']['input']>;
+  enforced?: InputMaybe<Scalars['Boolean']['input']>;
+  issuerUri?: InputMaybe<Scalars['String']['input']>;
+  metadataUri?: InputMaybe<Scalars['String']['input']>;
+  mfaMethod?: InputMaybe<Scalars['String']['input']>;
+  mfaRequired?: InputMaybe<Scalars['Boolean']['input']>;
+  name: Scalars['String']['input'];
+  nameIdFormat?: InputMaybe<Scalars['String']['input']>;
+  scopes?: InputMaybe<Scalars['String']['input']>;
+  signingCertificate?: InputMaybe<Scalars['String']['input']>;
+  type?: InputMaybe<Scalars['String']['input']>;
+};
+
+export type IdentityProviderType = {
+  __typename?: 'IdentityProviderType';
+  autoProvision: Scalars['Boolean']['output'];
+  clientId?: Maybe<Scalars['String']['output']>;
+  createdBy?: Maybe<Scalars['String']['output']>;
+  createdDate?: Maybe<Scalars['Long']['output']>;
+  defaultAuthority: Scalars['String']['output'];
+  domains: Array<Scalars['String']['output']>;
+  enabled: Scalars['Boolean']['output'];
+  enforced: Scalars['Boolean']['output'];
+  id: Scalars['ID']['output'];
+  issuerUri?: Maybe<Scalars['String']['output']>;
+  lastModifiedBy?: Maybe<Scalars['String']['output']>;
+  lastModifiedDate?: Maybe<Scalars['Long']['output']>;
+  metadataUri?: Maybe<Scalars['String']['output']>;
+  mfaMethod?: Maybe<Scalars['String']['output']>;
+  mfaRequired: Scalars['Boolean']['output'];
+  name: Scalars['String']['output'];
+  nameIdFormat?: Maybe<Scalars['String']['output']>;
+  scopes?: Maybe<Scalars['String']['output']>;
+  signingCertificate?: Maybe<Scalars['String']['output']>;
+  type: Scalars['String']['output'];
+};
+
+>>>>>>> upstream/master
 export type ImportCsvInput = {
   csv: Scalars['String']['input'];
   environmentId: Scalars['Int']['input'];
@@ -676,7 +749,13 @@ export type Mutation = {
   _placeholder?: Maybe<Scalars['Boolean']['output']>;
   addDataTableColumn: Scalars['Boolean']['output'];
   createApiKey: Scalars['String']['output'];
+  createApprovalTask?: Maybe<ApprovalTask>;
   createDataTable: Scalars['Boolean']['output'];
+<<<<<<< HEAD
+=======
+  createIdentityProvider: IdentityProviderType;
+  createKnowledgeBase?: Maybe<KnowledgeBase>;
+>>>>>>> upstream/master
   createMcpComponent?: Maybe<McpComponent>;
   createMcpComponentWithTools?: Maybe<McpComponent>;
   createMcpProject?: Maybe<McpProject>;
@@ -686,7 +765,18 @@ export type Mutation = {
   createWorkspaceApiKey: Scalars['String']['output'];
   createWorkspaceMcpServer?: Maybe<McpServer>;
   deleteApiKey: Scalars['Boolean']['output'];
+<<<<<<< HEAD
   deleteDataTableRow: Scalars['Boolean']['output'];
+=======
+  deleteApprovalTask?: Maybe<Scalars['Boolean']['output']>;
+  deleteCustomComponent: Scalars['Boolean']['output'];
+  deleteDataTableRow: Scalars['Boolean']['output'];
+  deleteIdentityProvider: Scalars['Boolean']['output'];
+  deleteJobFileLogs: Scalars['Boolean']['output'];
+  deleteKnowledgeBase?: Maybe<Scalars['Boolean']['output']>;
+  deleteKnowledgeBaseDocument?: Maybe<Scalars['Boolean']['output']>;
+  deleteKnowledgeBaseDocumentChunk?: Maybe<Scalars['Boolean']['output']>;
+>>>>>>> upstream/master
   deleteMcpComponent?: Maybe<Scalars['Boolean']['output']>;
   deleteMcpProject?: Maybe<Scalars['Boolean']['output']>;
   deleteMcpProjectWorkflow?: Maybe<Scalars['Boolean']['output']>;
@@ -708,9 +798,30 @@ export type Mutation = {
   removeDataTableColumn: Scalars['Boolean']['output'];
   renameDataTable: Scalars['Boolean']['output'];
   renameDataTableColumn: Scalars['Boolean']['output'];
+<<<<<<< HEAD
+=======
+  saveClusterElementTestConfigurationConnection?: Maybe<Scalars['Boolean']['output']>;
+  saveClusterElementTestOutput: WorkflowNodeTestOutputResult;
+  saveWorkflowTestConfigurationConnection?: Maybe<Scalars['Boolean']['output']>;
+  startDiscoverEndpoints: EndpointDiscoveryResult;
+  startGenerateForEndpoints: GenerationJobStatus;
+  startGenerateFromDocumentationPreview: GenerationJobStatus;
+  testClusterElementScript: ScriptTestExecution;
+  testWorkflowNodeScript: ScriptTestExecution;
+  updateApiConnector: ApiConnector;
+>>>>>>> upstream/master
   updateApiKey: Scalars['Boolean']['output'];
+  updateApprovalTask?: Maybe<ApprovalTask>;
   updateDataTableRow: DataTableRow;
   updateDataTableTags: Scalars['Boolean']['output'];
+<<<<<<< HEAD
+=======
+  updateIdentityProvider: IdentityProviderType;
+  updateKnowledgeBase?: Maybe<KnowledgeBase>;
+  updateKnowledgeBaseDocumentChunk?: Maybe<KnowledgeBaseDocumentChunk>;
+  updateKnowledgeBaseDocumentTags: Scalars['Boolean']['output'];
+  updateKnowledgeBaseTags: Scalars['Boolean']['output'];
+>>>>>>> upstream/master
   updateManagementMcpServerUrl: Scalars['String']['output'];
   updateMcpComponentWithTools?: Maybe<McpComponent>;
   updateMcpProjectWorkflow?: Maybe<McpProjectWorkflow>;
@@ -734,11 +845,30 @@ export type MutationCreateApiKeyArgs = {
 };
 
 
+export type MutationCreateApprovalTaskArgs = {
+  approvalTask: ApprovalTaskInput;
+};
+
+
 export type MutationCreateDataTableArgs = {
   input: CreateDataTableInput;
 };
 
 
+<<<<<<< HEAD
+=======
+export type MutationCreateIdentityProviderArgs = {
+  input: IdentityProviderInput;
+};
+
+
+export type MutationCreateKnowledgeBaseArgs = {
+  knowledgeBase: KnowledgeBaseInput;
+  workspaceId: Scalars['ID']['input'];
+};
+
+
+>>>>>>> upstream/master
 export type MutationCreateMcpComponentArgs = {
   input: McpComponentInput;
 };
@@ -786,11 +916,52 @@ export type MutationDeleteApiKeyArgs = {
 };
 
 
+<<<<<<< HEAD
+=======
+export type MutationDeleteApprovalTaskArgs = {
+  id: Scalars['ID']['input'];
+};
+
+
+export type MutationDeleteCustomComponentArgs = {
+  id: Scalars['ID']['input'];
+};
+
+
+>>>>>>> upstream/master
 export type MutationDeleteDataTableRowArgs = {
   input: DeleteRowInput;
 };
 
 
+<<<<<<< HEAD
+=======
+export type MutationDeleteIdentityProviderArgs = {
+  id: Scalars['ID']['input'];
+};
+
+
+export type MutationDeleteJobFileLogsArgs = {
+  jobId: Scalars['ID']['input'];
+};
+
+
+export type MutationDeleteKnowledgeBaseArgs = {
+  id: Scalars['ID']['input'];
+};
+
+
+export type MutationDeleteKnowledgeBaseDocumentArgs = {
+  id: Scalars['ID']['input'];
+};
+
+
+export type MutationDeleteKnowledgeBaseDocumentChunkArgs = {
+  id: Scalars['ID']['input'];
+};
+
+
+>>>>>>> upstream/master
 export type MutationDeleteMcpComponentArgs = {
   id: Scalars['ID']['input'];
 };
@@ -904,9 +1075,86 @@ export type MutationRenameDataTableColumnArgs = {
 };
 
 
+<<<<<<< HEAD
+=======
+export type MutationSaveClusterElementTestConfigurationConnectionArgs = {
+  clusterElementType: Scalars['String']['input'];
+  clusterElementWorkflowNodeName: Scalars['String']['input'];
+  connectionId: Scalars['Long']['input'];
+  environmentId: Scalars['Long']['input'];
+  workflowConnectionKey: Scalars['String']['input'];
+  workflowId: Scalars['String']['input'];
+  workflowNodeName: Scalars['String']['input'];
+};
+
+
+export type MutationSaveClusterElementTestOutputArgs = {
+  clusterElementType: Scalars['String']['input'];
+  clusterElementWorkflowNodeName: Scalars['String']['input'];
+  environmentId: Scalars['Long']['input'];
+  inputParameters?: InputMaybe<Scalars['Map']['input']>;
+  workflowId: Scalars['String']['input'];
+  workflowNodeName: Scalars['String']['input'];
+};
+
+
+export type MutationSaveWorkflowTestConfigurationConnectionArgs = {
+  connectionId: Scalars['Long']['input'];
+  environmentId: Scalars['Long']['input'];
+  workflowConnectionKey: Scalars['String']['input'];
+  workflowId: Scalars['String']['input'];
+  workflowNodeName: Scalars['String']['input'];
+};
+
+
+export type MutationStartDiscoverEndpointsArgs = {
+  input: DiscoverEndpointsInput;
+};
+
+
+export type MutationStartGenerateForEndpointsArgs = {
+  input: GenerateForEndpointsInput;
+};
+
+
+export type MutationStartGenerateFromDocumentationPreviewArgs = {
+  input: GenerateFromDocumentationInput;
+};
+
+
+export type MutationTestClusterElementScriptArgs = {
+  clusterElementType: Scalars['String']['input'];
+  clusterElementWorkflowNodeName: Scalars['String']['input'];
+  environmentId: Scalars['Long']['input'];
+  inputParameters?: InputMaybe<Scalars['Map']['input']>;
+  workflowId: Scalars['String']['input'];
+  workflowNodeName: Scalars['String']['input'];
+};
+
+
+export type MutationTestWorkflowNodeScriptArgs = {
+  environmentId: Scalars['Long']['input'];
+  inputParameters?: InputMaybe<Scalars['Map']['input']>;
+  workflowId: Scalars['String']['input'];
+  workflowNodeName: Scalars['String']['input'];
+};
+
+
+export type MutationUpdateApiConnectorArgs = {
+  id: Scalars['ID']['input'];
+  input: UpdateApiConnectorInput;
+};
+
+
+>>>>>>> upstream/master
 export type MutationUpdateApiKeyArgs = {
   id: Scalars['ID']['input'];
   name: Scalars['String']['input'];
+};
+
+
+export type MutationUpdateApprovalTaskArgs = {
+  approvalTask: ApprovalTaskInput;
 };
 
 
@@ -920,6 +1168,37 @@ export type MutationUpdateDataTableTagsArgs = {
 };
 
 
+<<<<<<< HEAD
+=======
+export type MutationUpdateIdentityProviderArgs = {
+  id: Scalars['ID']['input'];
+  input: IdentityProviderInput;
+};
+
+
+export type MutationUpdateKnowledgeBaseArgs = {
+  id: Scalars['ID']['input'];
+  knowledgeBase: KnowledgeBaseInput;
+};
+
+
+export type MutationUpdateKnowledgeBaseDocumentChunkArgs = {
+  id: Scalars['ID']['input'];
+  knowledgeBaseDocumentChunk: KnowledgeBaseDocumentChunkInput;
+};
+
+
+export type MutationUpdateKnowledgeBaseDocumentTagsArgs = {
+  input: UpdateKnowledgeBaseDocumentTagsInput;
+};
+
+
+export type MutationUpdateKnowledgeBaseTagsArgs = {
+  input: UpdateKnowledgeBaseTagsInput;
+};
+
+
+>>>>>>> upstream/master
 export type MutationUpdateMcpComponentWithToolsArgs = {
   id: Scalars['ID']['input'];
   input: McpComponentWithToolsInput;
@@ -1166,9 +1445,17 @@ export type Query = {
   adminApiKeys?: Maybe<Array<Maybe<ApiKey>>>;
   apiKey?: Maybe<ApiKey>;
   apiKeys?: Maybe<Array<Maybe<ApiKey>>>;
+  approvalTask?: Maybe<ApprovalTask>;
+  approvalTasks?: Maybe<Array<Maybe<ApprovalTask>>>;
+  approvalTasksByIds?: Maybe<Array<Maybe<ApprovalTask>>>;
   authorities: Array<Scalars['String']['output']>;
   clusterElementDefinition: ClusterElementDefinition;
   clusterElementDefinitions: Array<ClusterElementDefinition>;
+<<<<<<< HEAD
+=======
+  clusterElementMissingRequiredProperties: Array<Scalars['String']['output']>;
+  clusterElementScriptInput?: Maybe<Scalars['Map']['output']>;
+>>>>>>> upstream/master
   componentDefinition: ComponentDefinition;
   componentDefinitionSearch: Array<ComponentDefinition>;
   componentDefinitionVersions: Array<ComponentDefinition>;
@@ -1187,7 +1474,24 @@ export type Query = {
   dataTables: Array<DataTable>;
   environments?: Maybe<Array<Maybe<Environment>>>;
   exportDataTableCsv: Scalars['String']['output'];
+<<<<<<< HEAD
   integration?: Maybe<Integration>;
+=======
+  generationJobStatus?: Maybe<GenerationJobStatus>;
+  identityProvider?: Maybe<IdentityProviderType>;
+  identityProviders: Array<Maybe<IdentityProviderType>>;
+  integration?: Maybe<Integration>;
+  jobFileLogs: LogPage;
+  jobFileLogsExist: Scalars['Boolean']['output'];
+  knowledgeBase?: Maybe<KnowledgeBase>;
+  knowledgeBaseDocument?: Maybe<KnowledgeBaseDocument>;
+  knowledgeBaseDocumentStatus?: Maybe<DocumentStatusUpdate>;
+  knowledgeBaseDocumentTags?: Maybe<Array<Tag>>;
+  knowledgeBaseDocumentTagsByDocument?: Maybe<Array<KnowledgeBaseDocumentTagsEntry>>;
+  knowledgeBaseTags?: Maybe<Array<Tag>>;
+  knowledgeBaseTagsByKnowledgeBase?: Maybe<Array<KnowledgeBaseTagsEntry>>;
+  knowledgeBases?: Maybe<Array<Maybe<KnowledgeBase>>>;
+>>>>>>> upstream/master
   managementMcpServerUrl?: Maybe<Scalars['String']['output']>;
   mcpComponent?: Maybe<McpComponent>;
   mcpComponents?: Maybe<Array<Maybe<McpComponent>>>;
@@ -1216,11 +1520,21 @@ export type Query = {
   taskDispatcherDefinition: TaskDispatcherDefinition;
   taskDispatcherDefinitionVersions: Array<TaskDispatcherDefinition>;
   taskDispatcherDefinitions: Array<TaskDispatcherDefinition>;
+<<<<<<< HEAD
+=======
+  taskExecutionFileLogs: Array<LogEntry>;
+>>>>>>> upstream/master
   triggerDefinition: TriggerDefinition;
   triggerDefinitions: Array<TriggerDefinition>;
   unifiedApiComponentDefinitions: Array<ComponentDefinition>;
   user?: Maybe<AdminUser>;
   users?: Maybe<AdminUserPage>;
+<<<<<<< HEAD
+=======
+  workflowNodeComponentConnections: Array<ComponentConnection>;
+  workflowNodeMissingRequiredProperties: Array<Scalars['String']['output']>;
+  workflowNodeScriptInput?: Maybe<Scalars['Map']['output']>;
+>>>>>>> upstream/master
   workflowTemplate?: Maybe<WorkflowTemplate>;
   workspaceApiKeys: Array<ApiKey>;
   workspaceMcpServers?: Maybe<Array<Maybe<McpServer>>>;
@@ -1257,6 +1571,33 @@ export type QueryApiKeysArgs = {
 };
 
 
+<<<<<<< HEAD
+=======
+export type QueryApprovalTaskArgs = {
+  id: Scalars['ID']['input'];
+};
+
+
+export type QueryApprovalTasksByIdsArgs = {
+  ids: Array<Scalars['ID']['input']>;
+};
+
+
+export type QueryAutomationSearchArgs = {
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  query: Scalars['String']['input'];
+};
+
+
+export type QueryClusterElementComponentConnectionsArgs = {
+  clusterElementType: Scalars['String']['input'];
+  clusterElementWorkflowNodeName: Scalars['String']['input'];
+  workflowId: Scalars['String']['input'];
+  workflowNodeName: Scalars['String']['input'];
+};
+
+
+>>>>>>> upstream/master
 export type QueryClusterElementDefinitionArgs = {
   clusterElementName: Scalars['String']['input'];
   componentName: Scalars['String']['input'];
@@ -1271,6 +1612,26 @@ export type QueryClusterElementDefinitionsArgs = {
 };
 
 
+<<<<<<< HEAD
+=======
+export type QueryClusterElementMissingRequiredPropertiesArgs = {
+  clusterElementType: Scalars['String']['input'];
+  clusterElementWorkflowNodeName: Scalars['String']['input'];
+  workflowId: Scalars['String']['input'];
+  workflowNodeName: Scalars['String']['input'];
+};
+
+
+export type QueryClusterElementScriptInputArgs = {
+  clusterElementType: Scalars['String']['input'];
+  clusterElementWorkflowNodeName: Scalars['String']['input'];
+  environmentId: Scalars['Long']['input'];
+  workflowId: Scalars['String']['input'];
+  workflowNodeName: Scalars['String']['input'];
+};
+
+
+>>>>>>> upstream/master
 export type QueryComponentDefinitionArgs = {
   componentName: Scalars['String']['input'];
   componentVersion: Scalars['Int']['input'];
@@ -1366,6 +1727,19 @@ export type QueryExportDataTableCsvArgs = {
 };
 
 
+<<<<<<< HEAD
+=======
+export type QueryGenerationJobStatusArgs = {
+  jobId: Scalars['String']['input'];
+};
+
+
+export type QueryIdentityProviderArgs = {
+  id: Scalars['ID']['input'];
+};
+
+
+>>>>>>> upstream/master
 export type QueryIntegrationArgs = {
   id?: InputMaybe<Scalars['ID']['input']>;
 };
@@ -1481,6 +1855,15 @@ export type QueryTaskDispatcherDefinitionVersionsArgs = {
 };
 
 
+<<<<<<< HEAD
+=======
+export type QueryTaskExecutionFileLogsArgs = {
+  jobId: Scalars['ID']['input'];
+  taskExecutionId: Scalars['ID']['input'];
+};
+
+
+>>>>>>> upstream/master
 export type QueryTriggerDefinitionArgs = {
   componentName: Scalars['String']['input'];
   componentVersion: Scalars['Int']['input'];
@@ -1510,6 +1893,28 @@ export type QueryUsersArgs = {
 };
 
 
+<<<<<<< HEAD
+=======
+export type QueryWorkflowNodeComponentConnectionsArgs = {
+  workflowId: Scalars['String']['input'];
+  workflowNodeName: Scalars['String']['input'];
+};
+
+
+export type QueryWorkflowNodeMissingRequiredPropertiesArgs = {
+  workflowId: Scalars['String']['input'];
+  workflowNodeName: Scalars['String']['input'];
+};
+
+
+export type QueryWorkflowNodeScriptInputArgs = {
+  environmentId: Scalars['Long']['input'];
+  workflowId: Scalars['String']['input'];
+  workflowNodeName: Scalars['String']['input'];
+};
+
+
+>>>>>>> upstream/master
 export type QueryWorkflowTemplateArgs = {
   id: Scalars['String']['input'];
   sharedWorkflow: Scalars['Boolean']['input'];
@@ -1617,7 +2022,11 @@ export type Tag = {
 
 export type TagInput = {
   id?: InputMaybe<Scalars['ID']['input']>;
+<<<<<<< HEAD
   name?: InputMaybe<Scalars['String']['input']>;
+=======
+  name: Scalars['String']['input'];
+>>>>>>> upstream/master
 };
 
 export type TaskDispatcherDefinition = {
@@ -1720,6 +2129,26 @@ export type WorkflowInfo = {
   label: Scalars['String']['output'];
 };
 
+<<<<<<< HEAD
+=======
+export type WorkflowNodeTestOutputResult = {
+  __typename?: 'WorkflowNodeTestOutputResult';
+  id: Scalars['Long']['output'];
+  workflowId: Scalars['String']['output'];
+  workflowNodeName: Scalars['String']['output'];
+};
+
+export type WorkflowSearchResult = SearchResult & {
+  __typename?: 'WorkflowSearchResult';
+  description?: Maybe<Scalars['String']['output']>;
+  id: Scalars['ID']['output'];
+  label: Scalars['String']['output'];
+  name: Scalars['String']['output'];
+  projectId: Scalars['ID']['output'];
+  type: SearchAssetType;
+};
+
+>>>>>>> upstream/master
 export type WorkflowTemplate = {
   __typename?: 'WorkflowTemplate';
   authorEmail?: Maybe<Scalars['String']['output']>;
@@ -1744,6 +2173,39 @@ export type WorkflowTrigger = {
   parameters?: Maybe<Scalars['Map']['output']>;
   type: Scalars['String']['output'];
 };
+
+export type ApprovalTaskQueryVariables = Exact<{
+  id: Scalars['ID']['input'];
+}>;
+
+
+export type ApprovalTaskQuery = { __typename?: 'Query', approvalTask?: { __typename?: 'ApprovalTask', createdBy?: string | null, createdDate?: string | null, description?: string | null, id: string, lastModifiedBy?: string | null, lastModifiedDate?: string | null, name: string, version: number } | null };
+
+export type ApprovalTasksQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type ApprovalTasksQuery = { __typename?: 'Query', approvalTasks?: Array<{ __typename?: 'ApprovalTask', createdBy?: string | null, createdDate?: string | null, description?: string | null, id: string, lastModifiedBy?: string | null, lastModifiedDate?: string | null, name: string, version: number } | null> | null };
+
+export type CreateApprovalTaskMutationVariables = Exact<{
+  approvalTask: ApprovalTaskInput;
+}>;
+
+
+export type CreateApprovalTaskMutation = { __typename?: 'Mutation', createApprovalTask?: { __typename?: 'ApprovalTask', description?: string | null, id: string, name: string } | null };
+
+export type DeleteApprovalTaskMutationVariables = Exact<{
+  id: Scalars['ID']['input'];
+}>;
+
+
+export type DeleteApprovalTaskMutation = { __typename?: 'Mutation', deleteApprovalTask?: boolean | null };
+
+export type UpdateApprovalTaskMutationVariables = Exact<{
+  approvalTask: ApprovalTaskInput;
+}>;
+
+
+export type UpdateApprovalTaskMutation = { __typename?: 'Mutation', updateApprovalTask?: { __typename?: 'ApprovalTask', description?: string | null, id: string, name: string, version: number } | null };
 
 export type CreateMcpProjectMutationVariables = Exact<{
   input: CreateMcpProjectInput;
@@ -1953,6 +2415,264 @@ export type WorkspaceMcpServersQueryVariables = Exact<{
 
 export type WorkspaceMcpServersQuery = { __typename?: 'Query', workspaceMcpServers?: Array<{ __typename?: 'McpServer', id: string, name: string, type: PlatformType, environmentId: string, enabled: boolean, url: string, lastModifiedDate?: any | null, mcpComponents?: Array<{ __typename?: 'McpComponent', id: string, mcpServerId: string, componentName: string, componentVersion: number } | null> | null, tags?: Array<{ __typename?: 'Tag', id: string, name: string } | null> | null } | null> | null };
 
+<<<<<<< HEAD
+=======
+export type AddDataTableColumnMutationVariables = Exact<{
+  input: AddColumnInput;
+}>;
+
+
+export type AddDataTableColumnMutation = { __typename?: 'Mutation', addDataTableColumn: boolean };
+
+export type CreateDataTableMutationVariables = Exact<{
+  input: CreateDataTableInput;
+}>;
+
+
+export type CreateDataTableMutation = { __typename?: 'Mutation', createDataTable: boolean };
+
+export type DataTableRowsQueryVariables = Exact<{
+  environmentId: Scalars['ID']['input'];
+  tableId: Scalars['ID']['input'];
+}>;
+
+
+export type DataTableRowsQuery = { __typename?: 'Query', dataTableRows: Array<{ __typename?: 'DataTableRow', id: string, values: any }> };
+
+export type DataTableRowsPageQueryVariables = Exact<{
+  environmentId: Scalars['ID']['input'];
+  tableId: Scalars['ID']['input'];
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+}>;
+
+
+export type DataTableRowsPageQuery = { __typename?: 'Query', dataTableRowsPage: { __typename?: 'DataTableRowPage', hasMore: boolean, nextOffset?: number | null, items: Array<{ __typename?: 'DataTableRow', id: string, values: any }> } };
+
+export type DataTableTagsQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type DataTableTagsQuery = { __typename?: 'Query', dataTableTags: Array<{ __typename?: 'Tag', id: string, name: string }> };
+
+export type DataTableTagsByTableQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type DataTableTagsByTableQuery = { __typename?: 'Query', dataTableTagsByTable: Array<{ __typename?: 'DataTableTagsEntry', tableId: string, tags: Array<{ __typename?: 'Tag', id: string, name: string }> }> };
+
+export type DataTablesQueryVariables = Exact<{
+  environmentId: Scalars['ID']['input'];
+  workspaceId: Scalars['ID']['input'];
+}>;
+
+
+export type DataTablesQuery = { __typename?: 'Query', dataTables: Array<{ __typename?: 'DataTable', id: string, baseName: string, lastModifiedDate?: any | null, columns: Array<{ __typename?: 'DataTableColumn', id: string, name: string, type: ColumnType }> }> };
+
+export type DeleteDataTableRowMutationVariables = Exact<{
+  input: DeleteRowInput;
+}>;
+
+
+export type DeleteDataTableRowMutation = { __typename?: 'Mutation', deleteDataTableRow: boolean };
+
+export type DropDataTableMutationVariables = Exact<{
+  input: RemoveTableInput;
+}>;
+
+
+export type DropDataTableMutation = { __typename?: 'Mutation', dropDataTable: boolean };
+
+export type DuplicateDataTableMutationVariables = Exact<{
+  input: DuplicateDataTableInput;
+}>;
+
+
+export type DuplicateDataTableMutation = { __typename?: 'Mutation', duplicateDataTable: boolean };
+
+export type ExportDataTableCsvQueryVariables = Exact<{
+  environmentId: Scalars['ID']['input'];
+  tableId: Scalars['ID']['input'];
+}>;
+
+
+export type ExportDataTableCsvQuery = { __typename?: 'Query', exportDataTableCsv: string };
+
+export type ImportDataTableCsvMutationVariables = Exact<{
+  input: ImportCsvInput;
+}>;
+
+
+export type ImportDataTableCsvMutation = { __typename?: 'Mutation', importDataTableCsv: boolean };
+
+export type InsertDataTableRowMutationVariables = Exact<{
+  input: InsertRowInput;
+}>;
+
+
+export type InsertDataTableRowMutation = { __typename?: 'Mutation', insertDataTableRow: { __typename?: 'DataTableRow', id: string, values: any } };
+
+export type RemoveDataTableColumnMutationVariables = Exact<{
+  input: RemoveColumnInput;
+}>;
+
+
+export type RemoveDataTableColumnMutation = { __typename?: 'Mutation', removeDataTableColumn: boolean };
+
+export type RenameDataTableMutationVariables = Exact<{
+  input: RenameDataTableInput;
+}>;
+
+
+export type RenameDataTableMutation = { __typename?: 'Mutation', renameDataTable: boolean };
+
+export type RenameDataTableColumnMutationVariables = Exact<{
+  input: RenameColumnInput;
+}>;
+
+
+export type RenameDataTableColumnMutation = { __typename?: 'Mutation', renameDataTableColumn: boolean };
+
+export type UpdateDataTableRowMutationVariables = Exact<{
+  input: UpdateRowInput;
+}>;
+
+
+export type UpdateDataTableRowMutation = { __typename?: 'Mutation', updateDataTableRow: { __typename?: 'DataTableRow', id: string, values: any } };
+
+export type UpdateDataTableTagsMutationVariables = Exact<{
+  input: UpdateDataTableTagsInput;
+}>;
+
+
+export type UpdateDataTableTagsMutation = { __typename?: 'Mutation', updateDataTableTags: boolean };
+
+export type CreateKnowledgeBaseMutationVariables = Exact<{
+  knowledgeBase: KnowledgeBaseInput;
+  workspaceId: Scalars['ID']['input'];
+}>;
+
+
+export type CreateKnowledgeBaseMutation = { __typename?: 'Mutation', createKnowledgeBase?: { __typename?: 'KnowledgeBase', id: string, name: string } | null };
+
+export type DeleteKnowledgeBaseMutationVariables = Exact<{
+  id: Scalars['ID']['input'];
+}>;
+
+
+export type DeleteKnowledgeBaseMutation = { __typename?: 'Mutation', deleteKnowledgeBase?: boolean | null };
+
+export type DeleteKnowledgeBaseDocumentMutationVariables = Exact<{
+  id: Scalars['ID']['input'];
+}>;
+
+
+export type DeleteKnowledgeBaseDocumentMutation = { __typename?: 'Mutation', deleteKnowledgeBaseDocument?: boolean | null };
+
+export type DeleteKnowledgeBaseDocumentChunkMutationVariables = Exact<{
+  id: Scalars['ID']['input'];
+}>;
+
+
+export type DeleteKnowledgeBaseDocumentChunkMutation = { __typename?: 'Mutation', deleteKnowledgeBaseDocumentChunk?: boolean | null };
+
+export type KnowledgeBaseQueryVariables = Exact<{
+  id: Scalars['ID']['input'];
+}>;
+
+
+export type KnowledgeBaseQuery = { __typename?: 'Query', knowledgeBase?: { __typename?: 'KnowledgeBase', id: string, name: string, description?: string | null, maxChunkSize?: number | null, minChunkSizeChars?: number | null, overlap?: number | null, createdDate?: any | null, lastModifiedDate?: any | null, documents?: Array<{ __typename?: 'KnowledgeBaseDocument', id: string, name: string, status: number, createdDate?: any | null, document?: { __typename?: 'FileEntry', name: string, extension?: string | null, mimeType?: string | null, url: string } | null, tags?: Array<{ __typename?: 'Tag', id: string, name: string }> | null, chunks?: Array<{ __typename?: 'KnowledgeBaseDocumentChunk', id: string, knowledgeBaseDocumentId: string, content?: string | null, metadata?: any | null } | null> | null } | null> | null } | null };
+
+export type KnowledgeBaseDocumentStatusQueryVariables = Exact<{
+  id: Scalars['ID']['input'];
+}>;
+
+
+export type KnowledgeBaseDocumentStatusQuery = { __typename?: 'Query', knowledgeBaseDocumentStatus?: { __typename?: 'DocumentStatusUpdate', documentId: string, status: number, timestamp: any, message?: string | null } | null };
+
+export type KnowledgeBaseDocumentTagsQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type KnowledgeBaseDocumentTagsQuery = { __typename?: 'Query', knowledgeBaseDocumentTags?: Array<{ __typename?: 'Tag', id: string, name: string }> | null };
+
+export type KnowledgeBaseDocumentTagsByDocumentQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type KnowledgeBaseDocumentTagsByDocumentQuery = { __typename?: 'Query', knowledgeBaseDocumentTagsByDocument?: Array<{ __typename?: 'KnowledgeBaseDocumentTagsEntry', knowledgeBaseDocumentId: string, tags: Array<{ __typename?: 'Tag', id: string, name: string }> }> | null };
+
+export type KnowledgeBaseTagsQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type KnowledgeBaseTagsQuery = { __typename?: 'Query', knowledgeBaseTags?: Array<{ __typename?: 'Tag', id: string, name: string }> | null };
+
+export type KnowledgeBaseTagsByKnowledgeBaseQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type KnowledgeBaseTagsByKnowledgeBaseQuery = { __typename?: 'Query', knowledgeBaseTagsByKnowledgeBase?: Array<{ __typename?: 'KnowledgeBaseTagsEntry', knowledgeBaseId: string, tags: Array<{ __typename?: 'Tag', id: string, name: string }> }> | null };
+
+export type KnowledgeBasesQueryVariables = Exact<{
+  workspaceId: Scalars['ID']['input'];
+}>;
+
+
+export type KnowledgeBasesQuery = { __typename?: 'Query', knowledgeBases?: Array<{ __typename?: 'KnowledgeBase', id: string, name: string, description?: string | null, maxChunkSize?: number | null, minChunkSizeChars?: number | null, overlap?: number | null, createdDate?: any | null, lastModifiedDate?: any | null } | null> | null };
+
+export type SearchKnowledgeBaseQueryVariables = Exact<{
+  id: Scalars['ID']['input'];
+  query: Scalars['String']['input'];
+  metadataFilters?: InputMaybe<Scalars['String']['input']>;
+}>;
+
+
+export type SearchKnowledgeBaseQuery = { __typename?: 'Query', searchKnowledgeBase?: Array<{ __typename?: 'KnowledgeBaseDocumentChunk', id: string, knowledgeBaseDocumentId: string, content?: string | null, metadata?: any | null, score?: number | null } | null> | null };
+
+export type UpdateKnowledgeBaseMutationVariables = Exact<{
+  id: Scalars['ID']['input'];
+  knowledgeBase: KnowledgeBaseInput;
+}>;
+
+
+export type UpdateKnowledgeBaseMutation = { __typename?: 'Mutation', updateKnowledgeBase?: { __typename?: 'KnowledgeBase', id: string, name: string, description?: string | null, maxChunkSize?: number | null, minChunkSizeChars?: number | null, overlap?: number | null } | null };
+
+export type UpdateKnowledgeBaseDocumentChunkMutationVariables = Exact<{
+  id: Scalars['ID']['input'];
+  knowledgeBaseDocumentChunk: KnowledgeBaseDocumentChunkInput;
+}>;
+
+
+export type UpdateKnowledgeBaseDocumentChunkMutation = { __typename?: 'Mutation', updateKnowledgeBaseDocumentChunk?: { __typename?: 'KnowledgeBaseDocumentChunk', id: string, knowledgeBaseDocumentId: string, content?: string | null, metadata?: any | null } | null };
+
+export type UpdateKnowledgeBaseDocumentTagsMutationVariables = Exact<{
+  input: UpdateKnowledgeBaseDocumentTagsInput;
+}>;
+
+
+export type UpdateKnowledgeBaseDocumentTagsMutation = { __typename?: 'Mutation', updateKnowledgeBaseDocumentTags: boolean };
+
+export type UpdateKnowledgeBaseTagsMutationVariables = Exact<{
+  input: UpdateKnowledgeBaseTagsInput;
+}>;
+
+
+export type UpdateKnowledgeBaseTagsMutation = { __typename?: 'Mutation', updateKnowledgeBaseTags: boolean };
+
+export type AutomationSearchQueryVariables = Exact<{
+  query: Scalars['String']['input'];
+  limit?: InputMaybe<Scalars['Int']['input']>;
+}>;
+
+
+export type AutomationSearchQuery = { __typename?: 'Query', automationSearch: Array<
+    | { __typename?: 'ApiCollectionSearchResult', id: string, name: string, description?: string | null, type: SearchAssetType }
+    | { __typename?: 'ApiEndpointSearchResult', collectionId: string, path?: string | null, id: string, name: string, description?: string | null, type: SearchAssetType }
+    | { __typename?: 'ConnectionSearchResult', id: string, name: string, description?: string | null, type: SearchAssetType }
+    | { __typename?: 'DataTableSearchResult', id: string, name: string, description?: string | null, type: SearchAssetType }
+    | { __typename?: 'KnowledgeBaseDocumentSearchResult', knowledgeBaseId: string, id: string, name: string, description?: string | null, type: SearchAssetType }
+    | { __typename?: 'KnowledgeBaseSearchResult', id: string, name: string, description?: string | null, type: SearchAssetType }
+    | { __typename?: 'ProjectDeploymentSearchResult', projectName: string, id: string, name: string, description?: string | null, type: SearchAssetType }
+    | { __typename?: 'ProjectSearchResult', id: string, name: string, description?: string | null, type: SearchAssetType }
+    | { __typename?: 'WorkflowSearchResult', projectId: string, label: string, id: string, name: string, description?: string | null, type: SearchAssetType }
+  > };
+
+>>>>>>> upstream/master
 export type ConnectedUserProjectsQueryVariables = Exact<{
   connectedUserId?: InputMaybe<Scalars['ID']['input']>;
   environmentId?: InputMaybe<Scalars['ID']['input']>;
@@ -2065,6 +2785,67 @@ export type McpToolsByComponentIdQueryVariables = Exact<{
 
 export type McpToolsByComponentIdQuery = { __typename?: 'Query', mcpToolsByComponentId?: Array<{ __typename?: 'McpTool', id: string, name: string, mcpComponentId: string, parameters?: any | null } | null> | null };
 
+<<<<<<< HEAD
+=======
+export type SaveClusterElementTestConfigurationConnectionMutationVariables = Exact<{
+  workflowId: Scalars['String']['input'];
+  workflowNodeName: Scalars['String']['input'];
+  clusterElementType: Scalars['String']['input'];
+  clusterElementWorkflowNodeName: Scalars['String']['input'];
+  workflowConnectionKey: Scalars['String']['input'];
+  connectionId: Scalars['Long']['input'];
+  environmentId: Scalars['Long']['input'];
+}>;
+
+
+export type SaveClusterElementTestConfigurationConnectionMutation = { __typename?: 'Mutation', saveClusterElementTestConfigurationConnection?: boolean | null };
+
+export type SaveClusterElementTestOutputMutationVariables = Exact<{
+  workflowId: Scalars['String']['input'];
+  workflowNodeName: Scalars['String']['input'];
+  clusterElementType: Scalars['String']['input'];
+  clusterElementWorkflowNodeName: Scalars['String']['input'];
+  environmentId: Scalars['Long']['input'];
+  inputParameters?: InputMaybe<Scalars['Map']['input']>;
+}>;
+
+
+export type SaveClusterElementTestOutputMutation = { __typename?: 'Mutation', saveClusterElementTestOutput: { __typename?: 'WorkflowNodeTestOutputResult', id: any, workflowId: string, workflowNodeName: string } };
+
+export type SaveWorkflowTestConfigurationConnectionMutationVariables = Exact<{
+  workflowId: Scalars['String']['input'];
+  workflowNodeName: Scalars['String']['input'];
+  workflowConnectionKey: Scalars['String']['input'];
+  connectionId: Scalars['Long']['input'];
+  environmentId: Scalars['Long']['input'];
+}>;
+
+
+export type SaveWorkflowTestConfigurationConnectionMutation = { __typename?: 'Mutation', saveWorkflowTestConfigurationConnection?: boolean | null };
+
+export type TestClusterElementScriptMutationVariables = Exact<{
+  workflowId: Scalars['String']['input'];
+  workflowNodeName: Scalars['String']['input'];
+  clusterElementType: Scalars['String']['input'];
+  clusterElementWorkflowNodeName: Scalars['String']['input'];
+  environmentId: Scalars['Long']['input'];
+  inputParameters?: InputMaybe<Scalars['Map']['input']>;
+}>;
+
+
+export type TestClusterElementScriptMutation = { __typename?: 'Mutation', testClusterElementScript: { __typename?: 'ScriptTestExecution', output?: any | null, error?: { __typename?: 'ExecutionError', message?: string | null, stackTrace?: Array<string | null> | null } | null } };
+
+export type TestWorkflowNodeScriptMutationVariables = Exact<{
+  workflowId: Scalars['String']['input'];
+  workflowNodeName: Scalars['String']['input'];
+  environmentId: Scalars['Long']['input'];
+  inputParameters?: InputMaybe<Scalars['Map']['input']>;
+}>;
+
+
+export type TestWorkflowNodeScriptMutation = { __typename?: 'Mutation', testWorkflowNodeScript: { __typename?: 'ScriptTestExecution', output?: any | null, error?: { __typename?: 'ExecutionError', message?: string | null, stackTrace?: Array<string | null> | null } | null } };
+
+>>>>>>> upstream/master
 export type UpdateApiKeyMutationVariables = Exact<{
   id: Scalars['ID']['input'];
   name: Scalars['String']['input'];
@@ -2098,12 +2879,38 @@ export type AuthoritiesQueryVariables = Exact<{ [key: string]: never; }>;
 
 export type AuthoritiesQuery = { __typename?: 'Query', authorities: Array<string> };
 
+export type CreateIdentityProviderMutationVariables = Exact<{
+  input: IdentityProviderInput;
+}>;
+
+
+export type CreateIdentityProviderMutation = { __typename?: 'Mutation', createIdentityProvider: { __typename?: 'IdentityProviderType', autoProvision: boolean, clientId: string, createdBy?: string | null, createdDate?: any | null, defaultAuthority: string, domains: Array<string>, enabled: boolean, enforced: boolean, id: string, issuerUri: string, lastModifiedBy?: string | null, lastModifiedDate?: any | null, metadataUri?: string | null, mfaMethod?: string | null, mfaRequired: boolean, name: string, nameIdFormat?: string | null, scopes: string, signingCertificate?: string | null, type: string } };
+
+export type DeleteIdentityProviderMutationVariables = Exact<{
+  id: Scalars['ID']['input'];
+}>;
+
+
+export type DeleteIdentityProviderMutation = { __typename?: 'Mutation', deleteIdentityProvider: boolean };
+
 export type DeleteUserMutationVariables = Exact<{
   login: Scalars['String']['input'];
 }>;
 
 
 export type DeleteUserMutation = { __typename?: 'Mutation', deleteUser: boolean };
+
+export type IdentityProviderQueryVariables = Exact<{
+  id: Scalars['ID']['input'];
+}>;
+
+
+export type IdentityProviderQuery = { __typename?: 'Query', identityProvider?: { __typename?: 'IdentityProviderType', autoProvision: boolean, clientId: string, createdBy?: string | null, createdDate?: any | null, defaultAuthority: string, domains: Array<string>, enabled: boolean, enforced: boolean, id: string, issuerUri: string, lastModifiedBy?: string | null, lastModifiedDate?: any | null, metadataUri?: string | null, mfaMethod?: string | null, mfaRequired: boolean, name: string, nameIdFormat?: string | null, scopes: string, signingCertificate?: string | null, type: string } | null };
+
+export type IdentityProvidersQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type IdentityProvidersQuery = { __typename?: 'Query', identityProviders: Array<{ __typename?: 'IdentityProviderType', autoProvision: boolean, clientId: string, createdBy?: string | null, createdDate?: any | null, defaultAuthority: string, domains: Array<string>, enabled: boolean, enforced: boolean, id: string, issuerUri: string, lastModifiedBy?: string | null, lastModifiedDate?: any | null, metadataUri?: string | null, mfaMethod?: string | null, mfaRequired: boolean, name: string, nameIdFormat?: string | null, scopes: string, signingCertificate?: string | null, type: string } | null> };
 
 export type InviteUserMutationVariables = Exact<{
   email: Scalars['String']['input'];
@@ -2113,6 +2920,14 @@ export type InviteUserMutationVariables = Exact<{
 
 
 export type InviteUserMutation = { __typename?: 'Mutation', inviteUser: boolean };
+
+export type UpdateIdentityProviderMutationVariables = Exact<{
+  id: Scalars['ID']['input'];
+  input: IdentityProviderInput;
+}>;
+
+
+export type UpdateIdentityProviderMutation = { __typename?: 'Mutation', updateIdentityProvider: { __typename?: 'IdentityProviderType', autoProvision: boolean, clientId: string, createdBy?: string | null, createdDate?: any | null, defaultAuthority: string, domains: Array<string>, enabled: boolean, enforced: boolean, id: string, issuerUri: string, lastModifiedBy?: string | null, lastModifiedDate?: any | null, metadataUri?: string | null, mfaMethod?: string | null, mfaRequired: boolean, name: string, nameIdFormat?: string | null, scopes: string, signingCertificate?: string | null, type: string } };
 
 export type UpdateUserMutationVariables = Exact<{
   login: Scalars['String']['input'];
@@ -2131,6 +2946,134 @@ export type UsersQueryVariables = Exact<{
 export type UsersQuery = { __typename?: 'Query', users?: { __typename?: 'AdminUserPage', number: number, size: number, totalElements: number, totalPages: number, content: Array<{ __typename?: 'AdminUser', id?: string | null, login?: string | null, email?: string | null, firstName?: string | null, lastName?: string | null, activated?: boolean | null, authorities?: Array<string | null> | null } | null> } | null };
 
 
+
+export const ApprovalTaskDocument = `
+    query approvalTask($id: ID!) {
+  approvalTask(id: $id) {
+    createdBy
+    createdDate
+    description
+    id
+    lastModifiedBy
+    lastModifiedDate
+    name
+    version
+  }
+}
+    `;
+
+export const useApprovalTaskQuery = <
+      TData = ApprovalTaskQuery,
+      TError = unknown
+    >(
+      variables: ApprovalTaskQueryVariables,
+      options?: Omit<UseQueryOptions<ApprovalTaskQuery, TError, TData>, 'queryKey'> & { queryKey?: UseQueryOptions<ApprovalTaskQuery, TError, TData>['queryKey'] }
+    ) => {
+    
+    return useQuery<ApprovalTaskQuery, TError, TData>(
+      {
+    queryKey: ['approvalTask', variables],
+    queryFn: fetcher<ApprovalTaskQuery, ApprovalTaskQueryVariables>(ApprovalTaskDocument, variables),
+    ...options
+  }
+    )};
+
+export const ApprovalTasksDocument = `
+    query approvalTasks {
+  approvalTasks {
+    createdBy
+    createdDate
+    description
+    id
+    lastModifiedBy
+    lastModifiedDate
+    name
+    version
+  }
+}
+    `;
+
+export const useApprovalTasksQuery = <
+      TData = ApprovalTasksQuery,
+      TError = unknown
+    >(
+      variables?: ApprovalTasksQueryVariables,
+      options?: Omit<UseQueryOptions<ApprovalTasksQuery, TError, TData>, 'queryKey'> & { queryKey?: UseQueryOptions<ApprovalTasksQuery, TError, TData>['queryKey'] }
+    ) => {
+    
+    return useQuery<ApprovalTasksQuery, TError, TData>(
+      {
+    queryKey: variables === undefined ? ['approvalTasks'] : ['approvalTasks', variables],
+    queryFn: fetcher<ApprovalTasksQuery, ApprovalTasksQueryVariables>(ApprovalTasksDocument, variables),
+    ...options
+  }
+    )};
+
+export const CreateApprovalTaskDocument = `
+    mutation createApprovalTask($approvalTask: ApprovalTaskInput!) {
+  createApprovalTask(approvalTask: $approvalTask) {
+    description
+    id
+    name
+  }
+}
+    `;
+
+export const useCreateApprovalTaskMutation = <
+      TError = unknown,
+      TContext = unknown
+    >(options?: UseMutationOptions<CreateApprovalTaskMutation, TError, CreateApprovalTaskMutationVariables, TContext>) => {
+    
+    return useMutation<CreateApprovalTaskMutation, TError, CreateApprovalTaskMutationVariables, TContext>(
+      {
+    mutationKey: ['createApprovalTask'],
+    mutationFn: (variables?: CreateApprovalTaskMutationVariables) => fetcher<CreateApprovalTaskMutation, CreateApprovalTaskMutationVariables>(CreateApprovalTaskDocument, variables)(),
+    ...options
+  }
+    )};
+
+export const DeleteApprovalTaskDocument = `
+    mutation deleteApprovalTask($id: ID!) {
+  deleteApprovalTask(id: $id)
+}
+    `;
+
+export const useDeleteApprovalTaskMutation = <
+      TError = unknown,
+      TContext = unknown
+    >(options?: UseMutationOptions<DeleteApprovalTaskMutation, TError, DeleteApprovalTaskMutationVariables, TContext>) => {
+    
+    return useMutation<DeleteApprovalTaskMutation, TError, DeleteApprovalTaskMutationVariables, TContext>(
+      {
+    mutationKey: ['deleteApprovalTask'],
+    mutationFn: (variables?: DeleteApprovalTaskMutationVariables) => fetcher<DeleteApprovalTaskMutation, DeleteApprovalTaskMutationVariables>(DeleteApprovalTaskDocument, variables)(),
+    ...options
+  }
+    )};
+
+export const UpdateApprovalTaskDocument = `
+    mutation updateApprovalTask($approvalTask: ApprovalTaskInput!) {
+  updateApprovalTask(approvalTask: $approvalTask) {
+    description
+    id
+    name
+    version
+  }
+}
+    `;
+
+export const useUpdateApprovalTaskMutation = <
+      TError = unknown,
+      TContext = unknown
+    >(options?: UseMutationOptions<UpdateApprovalTaskMutation, TError, UpdateApprovalTaskMutationVariables, TContext>) => {
+    
+    return useMutation<UpdateApprovalTaskMutation, TError, UpdateApprovalTaskMutationVariables, TContext>(
+      {
+    mutationKey: ['updateApprovalTask'],
+    mutationFn: (variables?: UpdateApprovalTaskMutationVariables) => fetcher<UpdateApprovalTaskMutation, UpdateApprovalTaskMutationVariables>(UpdateApprovalTaskDocument, variables)(),
+    ...options
+  }
+    )};
 
 export const CreateMcpProjectDocument = `
     mutation createMcpProject($input: CreateMcpProjectInput!) {
@@ -2915,6 +3858,864 @@ export const useWorkspaceMcpServersQuery = <
   }
     )};
 
+<<<<<<< HEAD
+=======
+export const AddDataTableColumnDocument = `
+    mutation addDataTableColumn($input: AddColumnInput!) {
+  addDataTableColumn(input: $input)
+}
+    `;
+
+export const useAddDataTableColumnMutation = <
+      TError = unknown,
+      TContext = unknown
+    >(options?: UseMutationOptions<AddDataTableColumnMutation, TError, AddDataTableColumnMutationVariables, TContext>) => {
+    
+    return useMutation<AddDataTableColumnMutation, TError, AddDataTableColumnMutationVariables, TContext>(
+      {
+    mutationKey: ['addDataTableColumn'],
+    mutationFn: (variables?: AddDataTableColumnMutationVariables) => fetcher<AddDataTableColumnMutation, AddDataTableColumnMutationVariables>(AddDataTableColumnDocument, variables)(),
+    ...options
+  }
+    )};
+
+export const CreateDataTableDocument = `
+    mutation createDataTable($input: CreateDataTableInput!) {
+  createDataTable(input: $input)
+}
+    `;
+
+export const useCreateDataTableMutation = <
+      TError = unknown,
+      TContext = unknown
+    >(options?: UseMutationOptions<CreateDataTableMutation, TError, CreateDataTableMutationVariables, TContext>) => {
+    
+    return useMutation<CreateDataTableMutation, TError, CreateDataTableMutationVariables, TContext>(
+      {
+    mutationKey: ['createDataTable'],
+    mutationFn: (variables?: CreateDataTableMutationVariables) => fetcher<CreateDataTableMutation, CreateDataTableMutationVariables>(CreateDataTableDocument, variables)(),
+    ...options
+  }
+    )};
+
+export const DataTableRowsDocument = `
+    query dataTableRows($environmentId: ID!, $tableId: ID!) {
+  dataTableRows(environmentId: $environmentId, tableId: $tableId) {
+    id
+    values
+  }
+}
+    `;
+
+export const useDataTableRowsQuery = <
+      TData = DataTableRowsQuery,
+      TError = unknown
+    >(
+      variables: DataTableRowsQueryVariables,
+      options?: Omit<UseQueryOptions<DataTableRowsQuery, TError, TData>, 'queryKey'> & { queryKey?: UseQueryOptions<DataTableRowsQuery, TError, TData>['queryKey'] }
+    ) => {
+    
+    return useQuery<DataTableRowsQuery, TError, TData>(
+      {
+    queryKey: ['dataTableRows', variables],
+    queryFn: fetcher<DataTableRowsQuery, DataTableRowsQueryVariables>(DataTableRowsDocument, variables),
+    ...options
+  }
+    )};
+
+export const DataTableRowsPageDocument = `
+    query dataTableRowsPage($environmentId: ID!, $tableId: ID!, $limit: Int, $offset: Int) {
+  dataTableRowsPage(
+    environmentId: $environmentId
+    tableId: $tableId
+    limit: $limit
+    offset: $offset
+  ) {
+    items {
+      id
+      values
+    }
+    hasMore
+    nextOffset
+  }
+}
+    `;
+
+export const useDataTableRowsPageQuery = <
+      TData = DataTableRowsPageQuery,
+      TError = unknown
+    >(
+      variables: DataTableRowsPageQueryVariables,
+      options?: Omit<UseQueryOptions<DataTableRowsPageQuery, TError, TData>, 'queryKey'> & { queryKey?: UseQueryOptions<DataTableRowsPageQuery, TError, TData>['queryKey'] }
+    ) => {
+    
+    return useQuery<DataTableRowsPageQuery, TError, TData>(
+      {
+    queryKey: ['dataTableRowsPage', variables],
+    queryFn: fetcher<DataTableRowsPageQuery, DataTableRowsPageQueryVariables>(DataTableRowsPageDocument, variables),
+    ...options
+  }
+    )};
+
+export const DataTableTagsDocument = `
+    query dataTableTags {
+  dataTableTags {
+    id
+    name
+  }
+}
+    `;
+
+export const useDataTableTagsQuery = <
+      TData = DataTableTagsQuery,
+      TError = unknown
+    >(
+      variables?: DataTableTagsQueryVariables,
+      options?: Omit<UseQueryOptions<DataTableTagsQuery, TError, TData>, 'queryKey'> & { queryKey?: UseQueryOptions<DataTableTagsQuery, TError, TData>['queryKey'] }
+    ) => {
+    
+    return useQuery<DataTableTagsQuery, TError, TData>(
+      {
+    queryKey: variables === undefined ? ['dataTableTags'] : ['dataTableTags', variables],
+    queryFn: fetcher<DataTableTagsQuery, DataTableTagsQueryVariables>(DataTableTagsDocument, variables),
+    ...options
+  }
+    )};
+
+export const DataTableTagsByTableDocument = `
+    query dataTableTagsByTable {
+  dataTableTagsByTable {
+    tableId
+    tags {
+      id
+      name
+    }
+  }
+}
+    `;
+
+export const useDataTableTagsByTableQuery = <
+      TData = DataTableTagsByTableQuery,
+      TError = unknown
+    >(
+      variables?: DataTableTagsByTableQueryVariables,
+      options?: Omit<UseQueryOptions<DataTableTagsByTableQuery, TError, TData>, 'queryKey'> & { queryKey?: UseQueryOptions<DataTableTagsByTableQuery, TError, TData>['queryKey'] }
+    ) => {
+    
+    return useQuery<DataTableTagsByTableQuery, TError, TData>(
+      {
+    queryKey: variables === undefined ? ['dataTableTagsByTable'] : ['dataTableTagsByTable', variables],
+    queryFn: fetcher<DataTableTagsByTableQuery, DataTableTagsByTableQueryVariables>(DataTableTagsByTableDocument, variables),
+    ...options
+  }
+    )};
+
+export const DataTablesDocument = `
+    query dataTables($environmentId: ID!, $workspaceId: ID!) {
+  dataTables(environmentId: $environmentId, workspaceId: $workspaceId) {
+    id
+    baseName
+    lastModifiedDate
+    columns {
+      id
+      name
+      type
+    }
+  }
+}
+    `;
+
+export const useDataTablesQuery = <
+      TData = DataTablesQuery,
+      TError = unknown
+    >(
+      variables: DataTablesQueryVariables,
+      options?: Omit<UseQueryOptions<DataTablesQuery, TError, TData>, 'queryKey'> & { queryKey?: UseQueryOptions<DataTablesQuery, TError, TData>['queryKey'] }
+    ) => {
+    
+    return useQuery<DataTablesQuery, TError, TData>(
+      {
+    queryKey: ['dataTables', variables],
+    queryFn: fetcher<DataTablesQuery, DataTablesQueryVariables>(DataTablesDocument, variables),
+    ...options
+  }
+    )};
+
+export const DeleteDataTableRowDocument = `
+    mutation deleteDataTableRow($input: DeleteRowInput!) {
+  deleteDataTableRow(input: $input)
+}
+    `;
+
+export const useDeleteDataTableRowMutation = <
+      TError = unknown,
+      TContext = unknown
+    >(options?: UseMutationOptions<DeleteDataTableRowMutation, TError, DeleteDataTableRowMutationVariables, TContext>) => {
+    
+    return useMutation<DeleteDataTableRowMutation, TError, DeleteDataTableRowMutationVariables, TContext>(
+      {
+    mutationKey: ['deleteDataTableRow'],
+    mutationFn: (variables?: DeleteDataTableRowMutationVariables) => fetcher<DeleteDataTableRowMutation, DeleteDataTableRowMutationVariables>(DeleteDataTableRowDocument, variables)(),
+    ...options
+  }
+    )};
+
+export const DropDataTableDocument = `
+    mutation dropDataTable($input: RemoveTableInput!) {
+  dropDataTable(input: $input)
+}
+    `;
+
+export const useDropDataTableMutation = <
+      TError = unknown,
+      TContext = unknown
+    >(options?: UseMutationOptions<DropDataTableMutation, TError, DropDataTableMutationVariables, TContext>) => {
+    
+    return useMutation<DropDataTableMutation, TError, DropDataTableMutationVariables, TContext>(
+      {
+    mutationKey: ['dropDataTable'],
+    mutationFn: (variables?: DropDataTableMutationVariables) => fetcher<DropDataTableMutation, DropDataTableMutationVariables>(DropDataTableDocument, variables)(),
+    ...options
+  }
+    )};
+
+export const DuplicateDataTableDocument = `
+    mutation duplicateDataTable($input: DuplicateDataTableInput!) {
+  duplicateDataTable(input: $input)
+}
+    `;
+
+export const useDuplicateDataTableMutation = <
+      TError = unknown,
+      TContext = unknown
+    >(options?: UseMutationOptions<DuplicateDataTableMutation, TError, DuplicateDataTableMutationVariables, TContext>) => {
+    
+    return useMutation<DuplicateDataTableMutation, TError, DuplicateDataTableMutationVariables, TContext>(
+      {
+    mutationKey: ['duplicateDataTable'],
+    mutationFn: (variables?: DuplicateDataTableMutationVariables) => fetcher<DuplicateDataTableMutation, DuplicateDataTableMutationVariables>(DuplicateDataTableDocument, variables)(),
+    ...options
+  }
+    )};
+
+export const ExportDataTableCsvDocument = `
+    query exportDataTableCsv($environmentId: ID!, $tableId: ID!) {
+  exportDataTableCsv(environmentId: $environmentId, tableId: $tableId)
+}
+    `;
+
+export const useExportDataTableCsvQuery = <
+      TData = ExportDataTableCsvQuery,
+      TError = unknown
+    >(
+      variables: ExportDataTableCsvQueryVariables,
+      options?: Omit<UseQueryOptions<ExportDataTableCsvQuery, TError, TData>, 'queryKey'> & { queryKey?: UseQueryOptions<ExportDataTableCsvQuery, TError, TData>['queryKey'] }
+    ) => {
+    
+    return useQuery<ExportDataTableCsvQuery, TError, TData>(
+      {
+    queryKey: ['exportDataTableCsv', variables],
+    queryFn: fetcher<ExportDataTableCsvQuery, ExportDataTableCsvQueryVariables>(ExportDataTableCsvDocument, variables),
+    ...options
+  }
+    )};
+
+export const ImportDataTableCsvDocument = `
+    mutation importDataTableCsv($input: ImportCsvInput!) {
+  importDataTableCsv(input: $input)
+}
+    `;
+
+export const useImportDataTableCsvMutation = <
+      TError = unknown,
+      TContext = unknown
+    >(options?: UseMutationOptions<ImportDataTableCsvMutation, TError, ImportDataTableCsvMutationVariables, TContext>) => {
+    
+    return useMutation<ImportDataTableCsvMutation, TError, ImportDataTableCsvMutationVariables, TContext>(
+      {
+    mutationKey: ['importDataTableCsv'],
+    mutationFn: (variables?: ImportDataTableCsvMutationVariables) => fetcher<ImportDataTableCsvMutation, ImportDataTableCsvMutationVariables>(ImportDataTableCsvDocument, variables)(),
+    ...options
+  }
+    )};
+
+export const InsertDataTableRowDocument = `
+    mutation insertDataTableRow($input: InsertRowInput!) {
+  insertDataTableRow(input: $input) {
+    id
+    values
+  }
+}
+    `;
+
+export const useInsertDataTableRowMutation = <
+      TError = unknown,
+      TContext = unknown
+    >(options?: UseMutationOptions<InsertDataTableRowMutation, TError, InsertDataTableRowMutationVariables, TContext>) => {
+    
+    return useMutation<InsertDataTableRowMutation, TError, InsertDataTableRowMutationVariables, TContext>(
+      {
+    mutationKey: ['insertDataTableRow'],
+    mutationFn: (variables?: InsertDataTableRowMutationVariables) => fetcher<InsertDataTableRowMutation, InsertDataTableRowMutationVariables>(InsertDataTableRowDocument, variables)(),
+    ...options
+  }
+    )};
+
+export const RemoveDataTableColumnDocument = `
+    mutation removeDataTableColumn($input: RemoveColumnInput!) {
+  removeDataTableColumn(input: $input)
+}
+    `;
+
+export const useRemoveDataTableColumnMutation = <
+      TError = unknown,
+      TContext = unknown
+    >(options?: UseMutationOptions<RemoveDataTableColumnMutation, TError, RemoveDataTableColumnMutationVariables, TContext>) => {
+    
+    return useMutation<RemoveDataTableColumnMutation, TError, RemoveDataTableColumnMutationVariables, TContext>(
+      {
+    mutationKey: ['removeDataTableColumn'],
+    mutationFn: (variables?: RemoveDataTableColumnMutationVariables) => fetcher<RemoveDataTableColumnMutation, RemoveDataTableColumnMutationVariables>(RemoveDataTableColumnDocument, variables)(),
+    ...options
+  }
+    )};
+
+export const RenameDataTableDocument = `
+    mutation renameDataTable($input: RenameDataTableInput!) {
+  renameDataTable(input: $input)
+}
+    `;
+
+export const useRenameDataTableMutation = <
+      TError = unknown,
+      TContext = unknown
+    >(options?: UseMutationOptions<RenameDataTableMutation, TError, RenameDataTableMutationVariables, TContext>) => {
+    
+    return useMutation<RenameDataTableMutation, TError, RenameDataTableMutationVariables, TContext>(
+      {
+    mutationKey: ['renameDataTable'],
+    mutationFn: (variables?: RenameDataTableMutationVariables) => fetcher<RenameDataTableMutation, RenameDataTableMutationVariables>(RenameDataTableDocument, variables)(),
+    ...options
+  }
+    )};
+
+export const RenameDataTableColumnDocument = `
+    mutation renameDataTableColumn($input: RenameColumnInput!) {
+  renameDataTableColumn(input: $input)
+}
+    `;
+
+export const useRenameDataTableColumnMutation = <
+      TError = unknown,
+      TContext = unknown
+    >(options?: UseMutationOptions<RenameDataTableColumnMutation, TError, RenameDataTableColumnMutationVariables, TContext>) => {
+    
+    return useMutation<RenameDataTableColumnMutation, TError, RenameDataTableColumnMutationVariables, TContext>(
+      {
+    mutationKey: ['renameDataTableColumn'],
+    mutationFn: (variables?: RenameDataTableColumnMutationVariables) => fetcher<RenameDataTableColumnMutation, RenameDataTableColumnMutationVariables>(RenameDataTableColumnDocument, variables)(),
+    ...options
+  }
+    )};
+
+export const UpdateDataTableRowDocument = `
+    mutation updateDataTableRow($input: UpdateRowInput!) {
+  updateDataTableRow(input: $input) {
+    id
+    values
+  }
+}
+    `;
+
+export const useUpdateDataTableRowMutation = <
+      TError = unknown,
+      TContext = unknown
+    >(options?: UseMutationOptions<UpdateDataTableRowMutation, TError, UpdateDataTableRowMutationVariables, TContext>) => {
+    
+    return useMutation<UpdateDataTableRowMutation, TError, UpdateDataTableRowMutationVariables, TContext>(
+      {
+    mutationKey: ['updateDataTableRow'],
+    mutationFn: (variables?: UpdateDataTableRowMutationVariables) => fetcher<UpdateDataTableRowMutation, UpdateDataTableRowMutationVariables>(UpdateDataTableRowDocument, variables)(),
+    ...options
+  }
+    )};
+
+export const UpdateDataTableTagsDocument = `
+    mutation updateDataTableTags($input: UpdateDataTableTagsInput!) {
+  updateDataTableTags(input: $input)
+}
+    `;
+
+export const useUpdateDataTableTagsMutation = <
+      TError = unknown,
+      TContext = unknown
+    >(options?: UseMutationOptions<UpdateDataTableTagsMutation, TError, UpdateDataTableTagsMutationVariables, TContext>) => {
+    
+    return useMutation<UpdateDataTableTagsMutation, TError, UpdateDataTableTagsMutationVariables, TContext>(
+      {
+    mutationKey: ['updateDataTableTags'],
+    mutationFn: (variables?: UpdateDataTableTagsMutationVariables) => fetcher<UpdateDataTableTagsMutation, UpdateDataTableTagsMutationVariables>(UpdateDataTableTagsDocument, variables)(),
+    ...options
+  }
+    )};
+
+export const CreateKnowledgeBaseDocument = `
+    mutation createKnowledgeBase($knowledgeBase: KnowledgeBaseInput!, $workspaceId: ID!) {
+  createKnowledgeBase(knowledgeBase: $knowledgeBase, workspaceId: $workspaceId) {
+    id
+    name
+  }
+}
+    `;
+
+export const useCreateKnowledgeBaseMutation = <
+      TError = unknown,
+      TContext = unknown
+    >(options?: UseMutationOptions<CreateKnowledgeBaseMutation, TError, CreateKnowledgeBaseMutationVariables, TContext>) => {
+    
+    return useMutation<CreateKnowledgeBaseMutation, TError, CreateKnowledgeBaseMutationVariables, TContext>(
+      {
+    mutationKey: ['createKnowledgeBase'],
+    mutationFn: (variables?: CreateKnowledgeBaseMutationVariables) => fetcher<CreateKnowledgeBaseMutation, CreateKnowledgeBaseMutationVariables>(CreateKnowledgeBaseDocument, variables)(),
+    ...options
+  }
+    )};
+
+export const DeleteKnowledgeBaseDocument = `
+    mutation deleteKnowledgeBase($id: ID!) {
+  deleteKnowledgeBase(id: $id)
+}
+    `;
+
+export const useDeleteKnowledgeBaseMutation = <
+      TError = unknown,
+      TContext = unknown
+    >(options?: UseMutationOptions<DeleteKnowledgeBaseMutation, TError, DeleteKnowledgeBaseMutationVariables, TContext>) => {
+    
+    return useMutation<DeleteKnowledgeBaseMutation, TError, DeleteKnowledgeBaseMutationVariables, TContext>(
+      {
+    mutationKey: ['deleteKnowledgeBase'],
+    mutationFn: (variables?: DeleteKnowledgeBaseMutationVariables) => fetcher<DeleteKnowledgeBaseMutation, DeleteKnowledgeBaseMutationVariables>(DeleteKnowledgeBaseDocument, variables)(),
+    ...options
+  }
+    )};
+
+export const DeleteKnowledgeBaseDocumentDocument = `
+    mutation deleteKnowledgeBaseDocument($id: ID!) {
+  deleteKnowledgeBaseDocument(id: $id)
+}
+    `;
+
+export const useDeleteKnowledgeBaseDocumentMutation = <
+      TError = unknown,
+      TContext = unknown
+    >(options?: UseMutationOptions<DeleteKnowledgeBaseDocumentMutation, TError, DeleteKnowledgeBaseDocumentMutationVariables, TContext>) => {
+    
+    return useMutation<DeleteKnowledgeBaseDocumentMutation, TError, DeleteKnowledgeBaseDocumentMutationVariables, TContext>(
+      {
+    mutationKey: ['deleteKnowledgeBaseDocument'],
+    mutationFn: (variables?: DeleteKnowledgeBaseDocumentMutationVariables) => fetcher<DeleteKnowledgeBaseDocumentMutation, DeleteKnowledgeBaseDocumentMutationVariables>(DeleteKnowledgeBaseDocumentDocument, variables)(),
+    ...options
+  }
+    )};
+
+export const DeleteKnowledgeBaseDocumentChunkDocument = `
+    mutation deleteKnowledgeBaseDocumentChunk($id: ID!) {
+  deleteKnowledgeBaseDocumentChunk(id: $id)
+}
+    `;
+
+export const useDeleteKnowledgeBaseDocumentChunkMutation = <
+      TError = unknown,
+      TContext = unknown
+    >(options?: UseMutationOptions<DeleteKnowledgeBaseDocumentChunkMutation, TError, DeleteKnowledgeBaseDocumentChunkMutationVariables, TContext>) => {
+    
+    return useMutation<DeleteKnowledgeBaseDocumentChunkMutation, TError, DeleteKnowledgeBaseDocumentChunkMutationVariables, TContext>(
+      {
+    mutationKey: ['deleteKnowledgeBaseDocumentChunk'],
+    mutationFn: (variables?: DeleteKnowledgeBaseDocumentChunkMutationVariables) => fetcher<DeleteKnowledgeBaseDocumentChunkMutation, DeleteKnowledgeBaseDocumentChunkMutationVariables>(DeleteKnowledgeBaseDocumentChunkDocument, variables)(),
+    ...options
+  }
+    )};
+
+export const KnowledgeBaseDocument = `
+    query knowledgeBase($id: ID!) {
+  knowledgeBase(id: $id) {
+    id
+    name
+    description
+    maxChunkSize
+    minChunkSizeChars
+    overlap
+    documents {
+      id
+      name
+      document {
+        name
+        extension
+        mimeType
+        url
+      }
+      status
+      tags {
+        id
+        name
+      }
+      createdDate
+      chunks {
+        id
+        knowledgeBaseDocumentId
+        content
+        metadata
+      }
+    }
+    createdDate
+    lastModifiedDate
+  }
+}
+    `;
+
+export const useKnowledgeBaseQuery = <
+      TData = KnowledgeBaseQuery,
+      TError = unknown
+    >(
+      variables: KnowledgeBaseQueryVariables,
+      options?: Omit<UseQueryOptions<KnowledgeBaseQuery, TError, TData>, 'queryKey'> & { queryKey?: UseQueryOptions<KnowledgeBaseQuery, TError, TData>['queryKey'] }
+    ) => {
+    
+    return useQuery<KnowledgeBaseQuery, TError, TData>(
+      {
+    queryKey: ['knowledgeBase', variables],
+    queryFn: fetcher<KnowledgeBaseQuery, KnowledgeBaseQueryVariables>(KnowledgeBaseDocument, variables),
+    ...options
+  }
+    )};
+
+export const KnowledgeBaseDocumentStatusDocument = `
+    query knowledgeBaseDocumentStatus($id: ID!) {
+  knowledgeBaseDocumentStatus(id: $id) {
+    documentId
+    status
+    timestamp
+    message
+  }
+}
+    `;
+
+export const useKnowledgeBaseDocumentStatusQuery = <
+      TData = KnowledgeBaseDocumentStatusQuery,
+      TError = unknown
+    >(
+      variables: KnowledgeBaseDocumentStatusQueryVariables,
+      options?: Omit<UseQueryOptions<KnowledgeBaseDocumentStatusQuery, TError, TData>, 'queryKey'> & { queryKey?: UseQueryOptions<KnowledgeBaseDocumentStatusQuery, TError, TData>['queryKey'] }
+    ) => {
+    
+    return useQuery<KnowledgeBaseDocumentStatusQuery, TError, TData>(
+      {
+    queryKey: ['knowledgeBaseDocumentStatus', variables],
+    queryFn: fetcher<KnowledgeBaseDocumentStatusQuery, KnowledgeBaseDocumentStatusQueryVariables>(KnowledgeBaseDocumentStatusDocument, variables),
+    ...options
+  }
+    )};
+
+export const KnowledgeBaseDocumentTagsDocument = `
+    query knowledgeBaseDocumentTags {
+  knowledgeBaseDocumentTags {
+    id
+    name
+  }
+}
+    `;
+
+export const useKnowledgeBaseDocumentTagsQuery = <
+      TData = KnowledgeBaseDocumentTagsQuery,
+      TError = unknown
+    >(
+      variables?: KnowledgeBaseDocumentTagsQueryVariables,
+      options?: Omit<UseQueryOptions<KnowledgeBaseDocumentTagsQuery, TError, TData>, 'queryKey'> & { queryKey?: UseQueryOptions<KnowledgeBaseDocumentTagsQuery, TError, TData>['queryKey'] }
+    ) => {
+    
+    return useQuery<KnowledgeBaseDocumentTagsQuery, TError, TData>(
+      {
+    queryKey: variables === undefined ? ['knowledgeBaseDocumentTags'] : ['knowledgeBaseDocumentTags', variables],
+    queryFn: fetcher<KnowledgeBaseDocumentTagsQuery, KnowledgeBaseDocumentTagsQueryVariables>(KnowledgeBaseDocumentTagsDocument, variables),
+    ...options
+  }
+    )};
+
+export const KnowledgeBaseDocumentTagsByDocumentDocument = `
+    query knowledgeBaseDocumentTagsByDocument {
+  knowledgeBaseDocumentTagsByDocument {
+    knowledgeBaseDocumentId
+    tags {
+      id
+      name
+    }
+  }
+}
+    `;
+
+export const useKnowledgeBaseDocumentTagsByDocumentQuery = <
+      TData = KnowledgeBaseDocumentTagsByDocumentQuery,
+      TError = unknown
+    >(
+      variables?: KnowledgeBaseDocumentTagsByDocumentQueryVariables,
+      options?: Omit<UseQueryOptions<KnowledgeBaseDocumentTagsByDocumentQuery, TError, TData>, 'queryKey'> & { queryKey?: UseQueryOptions<KnowledgeBaseDocumentTagsByDocumentQuery, TError, TData>['queryKey'] }
+    ) => {
+    
+    return useQuery<KnowledgeBaseDocumentTagsByDocumentQuery, TError, TData>(
+      {
+    queryKey: variables === undefined ? ['knowledgeBaseDocumentTagsByDocument'] : ['knowledgeBaseDocumentTagsByDocument', variables],
+    queryFn: fetcher<KnowledgeBaseDocumentTagsByDocumentQuery, KnowledgeBaseDocumentTagsByDocumentQueryVariables>(KnowledgeBaseDocumentTagsByDocumentDocument, variables),
+    ...options
+  }
+    )};
+
+export const KnowledgeBaseTagsDocument = `
+    query knowledgeBaseTags {
+  knowledgeBaseTags {
+    id
+    name
+  }
+}
+    `;
+
+export const useKnowledgeBaseTagsQuery = <
+      TData = KnowledgeBaseTagsQuery,
+      TError = unknown
+    >(
+      variables?: KnowledgeBaseTagsQueryVariables,
+      options?: Omit<UseQueryOptions<KnowledgeBaseTagsQuery, TError, TData>, 'queryKey'> & { queryKey?: UseQueryOptions<KnowledgeBaseTagsQuery, TError, TData>['queryKey'] }
+    ) => {
+    
+    return useQuery<KnowledgeBaseTagsQuery, TError, TData>(
+      {
+    queryKey: variables === undefined ? ['knowledgeBaseTags'] : ['knowledgeBaseTags', variables],
+    queryFn: fetcher<KnowledgeBaseTagsQuery, KnowledgeBaseTagsQueryVariables>(KnowledgeBaseTagsDocument, variables),
+    ...options
+  }
+    )};
+
+export const KnowledgeBaseTagsByKnowledgeBaseDocument = `
+    query knowledgeBaseTagsByKnowledgeBase {
+  knowledgeBaseTagsByKnowledgeBase {
+    knowledgeBaseId
+    tags {
+      id
+      name
+    }
+  }
+}
+    `;
+
+export const useKnowledgeBaseTagsByKnowledgeBaseQuery = <
+      TData = KnowledgeBaseTagsByKnowledgeBaseQuery,
+      TError = unknown
+    >(
+      variables?: KnowledgeBaseTagsByKnowledgeBaseQueryVariables,
+      options?: Omit<UseQueryOptions<KnowledgeBaseTagsByKnowledgeBaseQuery, TError, TData>, 'queryKey'> & { queryKey?: UseQueryOptions<KnowledgeBaseTagsByKnowledgeBaseQuery, TError, TData>['queryKey'] }
+    ) => {
+    
+    return useQuery<KnowledgeBaseTagsByKnowledgeBaseQuery, TError, TData>(
+      {
+    queryKey: variables === undefined ? ['knowledgeBaseTagsByKnowledgeBase'] : ['knowledgeBaseTagsByKnowledgeBase', variables],
+    queryFn: fetcher<KnowledgeBaseTagsByKnowledgeBaseQuery, KnowledgeBaseTagsByKnowledgeBaseQueryVariables>(KnowledgeBaseTagsByKnowledgeBaseDocument, variables),
+    ...options
+  }
+    )};
+
+export const KnowledgeBasesDocument = `
+    query knowledgeBases($workspaceId: ID!) {
+  knowledgeBases(workspaceId: $workspaceId) {
+    id
+    name
+    description
+    maxChunkSize
+    minChunkSizeChars
+    overlap
+    createdDate
+    lastModifiedDate
+  }
+}
+    `;
+
+export const useKnowledgeBasesQuery = <
+      TData = KnowledgeBasesQuery,
+      TError = unknown
+    >(
+      variables: KnowledgeBasesQueryVariables,
+      options?: Omit<UseQueryOptions<KnowledgeBasesQuery, TError, TData>, 'queryKey'> & { queryKey?: UseQueryOptions<KnowledgeBasesQuery, TError, TData>['queryKey'] }
+    ) => {
+    
+    return useQuery<KnowledgeBasesQuery, TError, TData>(
+      {
+    queryKey: ['knowledgeBases', variables],
+    queryFn: fetcher<KnowledgeBasesQuery, KnowledgeBasesQueryVariables>(KnowledgeBasesDocument, variables),
+    ...options
+  }
+    )};
+
+export const SearchKnowledgeBaseDocument = `
+    query searchKnowledgeBase($id: ID!, $query: String!, $metadataFilters: String) {
+  searchKnowledgeBase(id: $id, query: $query, metadataFilters: $metadataFilters) {
+    id
+    knowledgeBaseDocumentId
+    content
+    metadata
+    score
+  }
+}
+    `;
+
+export const useSearchKnowledgeBaseQuery = <
+      TData = SearchKnowledgeBaseQuery,
+      TError = unknown
+    >(
+      variables: SearchKnowledgeBaseQueryVariables,
+      options?: Omit<UseQueryOptions<SearchKnowledgeBaseQuery, TError, TData>, 'queryKey'> & { queryKey?: UseQueryOptions<SearchKnowledgeBaseQuery, TError, TData>['queryKey'] }
+    ) => {
+    
+    return useQuery<SearchKnowledgeBaseQuery, TError, TData>(
+      {
+    queryKey: ['searchKnowledgeBase', variables],
+    queryFn: fetcher<SearchKnowledgeBaseQuery, SearchKnowledgeBaseQueryVariables>(SearchKnowledgeBaseDocument, variables),
+    ...options
+  }
+    )};
+
+export const UpdateKnowledgeBaseDocument = `
+    mutation updateKnowledgeBase($id: ID!, $knowledgeBase: KnowledgeBaseInput!) {
+  updateKnowledgeBase(id: $id, knowledgeBase: $knowledgeBase) {
+    id
+    name
+    description
+    maxChunkSize
+    minChunkSizeChars
+    overlap
+  }
+}
+    `;
+
+export const useUpdateKnowledgeBaseMutation = <
+      TError = unknown,
+      TContext = unknown
+    >(options?: UseMutationOptions<UpdateKnowledgeBaseMutation, TError, UpdateKnowledgeBaseMutationVariables, TContext>) => {
+    
+    return useMutation<UpdateKnowledgeBaseMutation, TError, UpdateKnowledgeBaseMutationVariables, TContext>(
+      {
+    mutationKey: ['updateKnowledgeBase'],
+    mutationFn: (variables?: UpdateKnowledgeBaseMutationVariables) => fetcher<UpdateKnowledgeBaseMutation, UpdateKnowledgeBaseMutationVariables>(UpdateKnowledgeBaseDocument, variables)(),
+    ...options
+  }
+    )};
+
+export const UpdateKnowledgeBaseDocumentChunkDocument = `
+    mutation updateKnowledgeBaseDocumentChunk($id: ID!, $knowledgeBaseDocumentChunk: KnowledgeBaseDocumentChunkInput!) {
+  updateKnowledgeBaseDocumentChunk(
+    id: $id
+    knowledgeBaseDocumentChunk: $knowledgeBaseDocumentChunk
+  ) {
+    id
+    knowledgeBaseDocumentId
+    content
+    metadata
+  }
+}
+    `;
+
+export const useUpdateKnowledgeBaseDocumentChunkMutation = <
+      TError = unknown,
+      TContext = unknown
+    >(options?: UseMutationOptions<UpdateKnowledgeBaseDocumentChunkMutation, TError, UpdateKnowledgeBaseDocumentChunkMutationVariables, TContext>) => {
+    
+    return useMutation<UpdateKnowledgeBaseDocumentChunkMutation, TError, UpdateKnowledgeBaseDocumentChunkMutationVariables, TContext>(
+      {
+    mutationKey: ['updateKnowledgeBaseDocumentChunk'],
+    mutationFn: (variables?: UpdateKnowledgeBaseDocumentChunkMutationVariables) => fetcher<UpdateKnowledgeBaseDocumentChunkMutation, UpdateKnowledgeBaseDocumentChunkMutationVariables>(UpdateKnowledgeBaseDocumentChunkDocument, variables)(),
+    ...options
+  }
+    )};
+
+export const UpdateKnowledgeBaseDocumentTagsDocument = `
+    mutation updateKnowledgeBaseDocumentTags($input: UpdateKnowledgeBaseDocumentTagsInput!) {
+  updateKnowledgeBaseDocumentTags(input: $input)
+}
+    `;
+
+export const useUpdateKnowledgeBaseDocumentTagsMutation = <
+      TError = unknown,
+      TContext = unknown
+    >(options?: UseMutationOptions<UpdateKnowledgeBaseDocumentTagsMutation, TError, UpdateKnowledgeBaseDocumentTagsMutationVariables, TContext>) => {
+    
+    return useMutation<UpdateKnowledgeBaseDocumentTagsMutation, TError, UpdateKnowledgeBaseDocumentTagsMutationVariables, TContext>(
+      {
+    mutationKey: ['updateKnowledgeBaseDocumentTags'],
+    mutationFn: (variables?: UpdateKnowledgeBaseDocumentTagsMutationVariables) => fetcher<UpdateKnowledgeBaseDocumentTagsMutation, UpdateKnowledgeBaseDocumentTagsMutationVariables>(UpdateKnowledgeBaseDocumentTagsDocument, variables)(),
+    ...options
+  }
+    )};
+
+export const UpdateKnowledgeBaseTagsDocument = `
+    mutation updateKnowledgeBaseTags($input: UpdateKnowledgeBaseTagsInput!) {
+  updateKnowledgeBaseTags(input: $input)
+}
+    `;
+
+export const useUpdateKnowledgeBaseTagsMutation = <
+      TError = unknown,
+      TContext = unknown
+    >(options?: UseMutationOptions<UpdateKnowledgeBaseTagsMutation, TError, UpdateKnowledgeBaseTagsMutationVariables, TContext>) => {
+    
+    return useMutation<UpdateKnowledgeBaseTagsMutation, TError, UpdateKnowledgeBaseTagsMutationVariables, TContext>(
+      {
+    mutationKey: ['updateKnowledgeBaseTags'],
+    mutationFn: (variables?: UpdateKnowledgeBaseTagsMutationVariables) => fetcher<UpdateKnowledgeBaseTagsMutation, UpdateKnowledgeBaseTagsMutationVariables>(UpdateKnowledgeBaseTagsDocument, variables)(),
+    ...options
+  }
+    )};
+
+export const AutomationSearchDocument = `
+    query automationSearch($query: String!, $limit: Int) {
+  automationSearch(query: $query, limit: $limit) {
+    id
+    name
+    description
+    type
+    ... on WorkflowSearchResult {
+      projectId
+      label
+    }
+    ... on ProjectDeploymentSearchResult {
+      projectName
+    }
+    ... on ApiEndpointSearchResult {
+      collectionId
+      path
+    }
+    ... on KnowledgeBaseDocumentSearchResult {
+      knowledgeBaseId
+    }
+  }
+}
+    `;
+
+export const useAutomationSearchQuery = <
+      TData = AutomationSearchQuery,
+      TError = unknown
+    >(
+      variables: AutomationSearchQueryVariables,
+      options?: Omit<UseQueryOptions<AutomationSearchQuery, TError, TData>, 'queryKey'> & { queryKey?: UseQueryOptions<AutomationSearchQuery, TError, TData>['queryKey'] }
+    ) => {
+    
+    return useQuery<AutomationSearchQuery, TError, TData>(
+      {
+    queryKey: ['automationSearch', variables],
+    queryFn: fetcher<AutomationSearchQuery, AutomationSearchQueryVariables>(AutomationSearchDocument, variables),
+    ...options
+  }
+    )};
+
+>>>>>>> upstream/master
 export const ConnectedUserProjectsDocument = `
     query connectedUserProjects($connectedUserId: ID, $environmentId: ID) {
   connectedUserProjects(
@@ -3365,6 +5166,153 @@ export const useMcpToolsByComponentIdQuery = <
   }
     )};
 
+<<<<<<< HEAD
+=======
+export const SaveClusterElementTestConfigurationConnectionDocument = `
+    mutation saveClusterElementTestConfigurationConnection($workflowId: String!, $workflowNodeName: String!, $clusterElementType: String!, $clusterElementWorkflowNodeName: String!, $workflowConnectionKey: String!, $connectionId: Long!, $environmentId: Long!) {
+  saveClusterElementTestConfigurationConnection(
+    workflowId: $workflowId
+    workflowNodeName: $workflowNodeName
+    clusterElementType: $clusterElementType
+    clusterElementWorkflowNodeName: $clusterElementWorkflowNodeName
+    workflowConnectionKey: $workflowConnectionKey
+    connectionId: $connectionId
+    environmentId: $environmentId
+  )
+}
+    `;
+
+export const useSaveClusterElementTestConfigurationConnectionMutation = <
+      TError = unknown,
+      TContext = unknown
+    >(options?: UseMutationOptions<SaveClusterElementTestConfigurationConnectionMutation, TError, SaveClusterElementTestConfigurationConnectionMutationVariables, TContext>) => {
+    
+    return useMutation<SaveClusterElementTestConfigurationConnectionMutation, TError, SaveClusterElementTestConfigurationConnectionMutationVariables, TContext>(
+      {
+    mutationKey: ['saveClusterElementTestConfigurationConnection'],
+    mutationFn: (variables?: SaveClusterElementTestConfigurationConnectionMutationVariables) => fetcher<SaveClusterElementTestConfigurationConnectionMutation, SaveClusterElementTestConfigurationConnectionMutationVariables>(SaveClusterElementTestConfigurationConnectionDocument, variables)(),
+    ...options
+  }
+    )};
+
+export const SaveClusterElementTestOutputDocument = `
+    mutation saveClusterElementTestOutput($workflowId: String!, $workflowNodeName: String!, $clusterElementType: String!, $clusterElementWorkflowNodeName: String!, $environmentId: Long!, $inputParameters: Map) {
+  saveClusterElementTestOutput(
+    workflowId: $workflowId
+    workflowNodeName: $workflowNodeName
+    clusterElementType: $clusterElementType
+    clusterElementWorkflowNodeName: $clusterElementWorkflowNodeName
+    environmentId: $environmentId
+    inputParameters: $inputParameters
+  ) {
+    id
+    workflowId
+    workflowNodeName
+  }
+}
+    `;
+
+export const useSaveClusterElementTestOutputMutation = <
+      TError = unknown,
+      TContext = unknown
+    >(options?: UseMutationOptions<SaveClusterElementTestOutputMutation, TError, SaveClusterElementTestOutputMutationVariables, TContext>) => {
+    
+    return useMutation<SaveClusterElementTestOutputMutation, TError, SaveClusterElementTestOutputMutationVariables, TContext>(
+      {
+    mutationKey: ['saveClusterElementTestOutput'],
+    mutationFn: (variables?: SaveClusterElementTestOutputMutationVariables) => fetcher<SaveClusterElementTestOutputMutation, SaveClusterElementTestOutputMutationVariables>(SaveClusterElementTestOutputDocument, variables)(),
+    ...options
+  }
+    )};
+
+export const SaveWorkflowTestConfigurationConnectionDocument = `
+    mutation saveWorkflowTestConfigurationConnection($workflowId: String!, $workflowNodeName: String!, $workflowConnectionKey: String!, $connectionId: Long!, $environmentId: Long!) {
+  saveWorkflowTestConfigurationConnection(
+    workflowId: $workflowId
+    workflowNodeName: $workflowNodeName
+    workflowConnectionKey: $workflowConnectionKey
+    connectionId: $connectionId
+    environmentId: $environmentId
+  )
+}
+    `;
+
+export const useSaveWorkflowTestConfigurationConnectionMutation = <
+      TError = unknown,
+      TContext = unknown
+    >(options?: UseMutationOptions<SaveWorkflowTestConfigurationConnectionMutation, TError, SaveWorkflowTestConfigurationConnectionMutationVariables, TContext>) => {
+    
+    return useMutation<SaveWorkflowTestConfigurationConnectionMutation, TError, SaveWorkflowTestConfigurationConnectionMutationVariables, TContext>(
+      {
+    mutationKey: ['saveWorkflowTestConfigurationConnection'],
+    mutationFn: (variables?: SaveWorkflowTestConfigurationConnectionMutationVariables) => fetcher<SaveWorkflowTestConfigurationConnectionMutation, SaveWorkflowTestConfigurationConnectionMutationVariables>(SaveWorkflowTestConfigurationConnectionDocument, variables)(),
+    ...options
+  }
+    )};
+
+export const TestClusterElementScriptDocument = `
+    mutation testClusterElementScript($workflowId: String!, $workflowNodeName: String!, $clusterElementType: String!, $clusterElementWorkflowNodeName: String!, $environmentId: Long!, $inputParameters: Map) {
+  testClusterElementScript(
+    workflowId: $workflowId
+    workflowNodeName: $workflowNodeName
+    clusterElementType: $clusterElementType
+    clusterElementWorkflowNodeName: $clusterElementWorkflowNodeName
+    environmentId: $environmentId
+    inputParameters: $inputParameters
+  ) {
+    error {
+      message
+      stackTrace
+    }
+    output
+  }
+}
+    `;
+
+export const useTestClusterElementScriptMutation = <
+      TError = unknown,
+      TContext = unknown
+    >(options?: UseMutationOptions<TestClusterElementScriptMutation, TError, TestClusterElementScriptMutationVariables, TContext>) => {
+    
+    return useMutation<TestClusterElementScriptMutation, TError, TestClusterElementScriptMutationVariables, TContext>(
+      {
+    mutationKey: ['testClusterElementScript'],
+    mutationFn: (variables?: TestClusterElementScriptMutationVariables) => fetcher<TestClusterElementScriptMutation, TestClusterElementScriptMutationVariables>(TestClusterElementScriptDocument, variables)(),
+    ...options
+  }
+    )};
+
+export const TestWorkflowNodeScriptDocument = `
+    mutation testWorkflowNodeScript($workflowId: String!, $workflowNodeName: String!, $environmentId: Long!, $inputParameters: Map) {
+  testWorkflowNodeScript(
+    workflowId: $workflowId
+    workflowNodeName: $workflowNodeName
+    environmentId: $environmentId
+    inputParameters: $inputParameters
+  ) {
+    error {
+      message
+      stackTrace
+    }
+    output
+  }
+}
+    `;
+
+export const useTestWorkflowNodeScriptMutation = <
+      TError = unknown,
+      TContext = unknown
+    >(options?: UseMutationOptions<TestWorkflowNodeScriptMutation, TError, TestWorkflowNodeScriptMutationVariables, TContext>) => {
+    
+    return useMutation<TestWorkflowNodeScriptMutation, TError, TestWorkflowNodeScriptMutationVariables, TContext>(
+      {
+    mutationKey: ['testWorkflowNodeScript'],
+    mutationFn: (variables?: TestWorkflowNodeScriptMutationVariables) => fetcher<TestWorkflowNodeScriptMutation, TestWorkflowNodeScriptMutationVariables>(TestWorkflowNodeScriptDocument, variables)(),
+    ...options
+  }
+    )};
+
+>>>>>>> upstream/master
 export const UpdateApiKeyDocument = `
     mutation updateApiKey($id: ID!, $name: String!) {
   updateApiKey(id: $id, name: $name)
@@ -3474,6 +5422,65 @@ export const useAuthoritiesQuery = <
   }
     )};
 
+export const CreateIdentityProviderDocument = `
+    mutation createIdentityProvider($input: IdentityProviderInput!) {
+  createIdentityProvider(input: $input) {
+    autoProvision
+    clientId
+    createdBy
+    createdDate
+    defaultAuthority
+    domains
+    enabled
+    enforced
+    id
+    issuerUri
+    lastModifiedBy
+    lastModifiedDate
+    metadataUri
+    mfaMethod
+    mfaRequired
+    name
+    nameIdFormat
+    scopes
+    signingCertificate
+    type
+  }
+}
+    `;
+
+export const useCreateIdentityProviderMutation = <
+      TError = unknown,
+      TContext = unknown
+    >(options?: UseMutationOptions<CreateIdentityProviderMutation, TError, CreateIdentityProviderMutationVariables, TContext>) => {
+    
+    return useMutation<CreateIdentityProviderMutation, TError, CreateIdentityProviderMutationVariables, TContext>(
+      {
+    mutationKey: ['createIdentityProvider'],
+    mutationFn: (variables?: CreateIdentityProviderMutationVariables) => fetcher<CreateIdentityProviderMutation, CreateIdentityProviderMutationVariables>(CreateIdentityProviderDocument, variables)(),
+    ...options
+  }
+    )};
+
+export const DeleteIdentityProviderDocument = `
+    mutation deleteIdentityProvider($id: ID!) {
+  deleteIdentityProvider(id: $id)
+}
+    `;
+
+export const useDeleteIdentityProviderMutation = <
+      TError = unknown,
+      TContext = unknown
+    >(options?: UseMutationOptions<DeleteIdentityProviderMutation, TError, DeleteIdentityProviderMutationVariables, TContext>) => {
+    
+    return useMutation<DeleteIdentityProviderMutation, TError, DeleteIdentityProviderMutationVariables, TContext>(
+      {
+    mutationKey: ['deleteIdentityProvider'],
+    mutationFn: (variables?: DeleteIdentityProviderMutationVariables) => fetcher<DeleteIdentityProviderMutation, DeleteIdentityProviderMutationVariables>(DeleteIdentityProviderDocument, variables)(),
+    ...options
+  }
+    )};
+
 export const DeleteUserDocument = `
     mutation deleteUser($login: String!) {
   deleteUser(login: $login)
@@ -3493,6 +5500,92 @@ export const useDeleteUserMutation = <
   }
     )};
 
+export const IdentityProviderDocument = `
+    query identityProvider($id: ID!) {
+  identityProvider(id: $id) {
+    autoProvision
+    clientId
+    createdBy
+    createdDate
+    defaultAuthority
+    domains
+    enabled
+    enforced
+    id
+    issuerUri
+    lastModifiedBy
+    lastModifiedDate
+    metadataUri
+    mfaMethod
+    mfaRequired
+    name
+    nameIdFormat
+    scopes
+    signingCertificate
+    type
+  }
+}
+    `;
+
+export const useIdentityProviderQuery = <
+      TData = IdentityProviderQuery,
+      TError = unknown
+    >(
+      variables: IdentityProviderQueryVariables,
+      options?: Omit<UseQueryOptions<IdentityProviderQuery, TError, TData>, 'queryKey'> & { queryKey?: UseQueryOptions<IdentityProviderQuery, TError, TData>['queryKey'] }
+    ) => {
+    
+    return useQuery<IdentityProviderQuery, TError, TData>(
+      {
+    queryKey: ['identityProvider', variables],
+    queryFn: fetcher<IdentityProviderQuery, IdentityProviderQueryVariables>(IdentityProviderDocument, variables),
+    ...options
+  }
+    )};
+
+export const IdentityProvidersDocument = `
+    query identityProviders {
+  identityProviders {
+    autoProvision
+    clientId
+    createdBy
+    createdDate
+    defaultAuthority
+    domains
+    enabled
+    enforced
+    id
+    issuerUri
+    lastModifiedBy
+    lastModifiedDate
+    metadataUri
+    mfaMethod
+    mfaRequired
+    name
+    nameIdFormat
+    scopes
+    signingCertificate
+    type
+  }
+}
+    `;
+
+export const useIdentityProvidersQuery = <
+      TData = IdentityProvidersQuery,
+      TError = unknown
+    >(
+      variables?: IdentityProvidersQueryVariables,
+      options?: Omit<UseQueryOptions<IdentityProvidersQuery, TError, TData>, 'queryKey'> & { queryKey?: UseQueryOptions<IdentityProvidersQuery, TError, TData>['queryKey'] }
+    ) => {
+    
+    return useQuery<IdentityProvidersQuery, TError, TData>(
+      {
+    queryKey: variables === undefined ? ['identityProviders'] : ['identityProviders', variables],
+    queryFn: fetcher<IdentityProvidersQuery, IdentityProvidersQueryVariables>(IdentityProvidersDocument, variables),
+    ...options
+  }
+    )};
+
 export const InviteUserDocument = `
     mutation inviteUser($email: String!, $password: String!, $role: String!) {
   inviteUser(email: $email, password: $password, role: $role)
@@ -3508,6 +5601,46 @@ export const useInviteUserMutation = <
       {
     mutationKey: ['inviteUser'],
     mutationFn: (variables?: InviteUserMutationVariables) => fetcher<InviteUserMutation, InviteUserMutationVariables>(InviteUserDocument, variables)(),
+    ...options
+  }
+    )};
+
+export const UpdateIdentityProviderDocument = `
+    mutation updateIdentityProvider($id: ID!, $input: IdentityProviderInput!) {
+  updateIdentityProvider(id: $id, input: $input) {
+    autoProvision
+    clientId
+    createdBy
+    createdDate
+    defaultAuthority
+    domains
+    enabled
+    enforced
+    id
+    issuerUri
+    lastModifiedBy
+    lastModifiedDate
+    metadataUri
+    mfaMethod
+    mfaRequired
+    name
+    nameIdFormat
+    scopes
+    signingCertificate
+    type
+  }
+}
+    `;
+
+export const useUpdateIdentityProviderMutation = <
+      TError = unknown,
+      TContext = unknown
+    >(options?: UseMutationOptions<UpdateIdentityProviderMutation, TError, UpdateIdentityProviderMutationVariables, TContext>) => {
+    
+    return useMutation<UpdateIdentityProviderMutation, TError, UpdateIdentityProviderMutationVariables, TContext>(
+      {
+    mutationKey: ['updateIdentityProvider'],
+    mutationFn: (variables?: UpdateIdentityProviderMutationVariables) => fetcher<UpdateIdentityProviderMutation, UpdateIdentityProviderMutationVariables>(UpdateIdentityProviderDocument, variables)(),
     ...options
   }
     )};

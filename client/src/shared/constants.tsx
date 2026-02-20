@@ -105,10 +105,12 @@ export const NODE_HEIGHT = 100;
 export const PLACEHOLDER_NODE_HEIGHT = 28;
 export const PLACEHOLDER_NODE_WIDTH = 28;
 export const CLUSTER_ELEMENT_NODE_WIDTH = 72;
+export const ALIGNED_SIDE_CASE_THRESHOLD = 15;
 export const CLUSTER_ELEMENT_PLACEHOLDER_WIDTH = 24;
 export const ROOT_CLUSTER_WIDTH = 280;
 export const ROOT_CLUSTER_HANDLE_STEP = 180;
-export const DIRECTION = 'TB';
+export type LayoutDirectionType = 'TB' | 'LR';
+export const DEFAULT_LAYOUT_DIRECTION: LayoutDirectionType = 'TB';
 export const DEFAULT_NODE_POSITION = {x: 0, y: 0};
 export const DEFAULT_CLUSTER_ELEMENT_CANVAS_ZOOM = 0.9;
 
@@ -123,6 +125,8 @@ export const TASK_DISPATCHER_NAMES = [
     'parallel',
     'subflow',
 ];
+
+export const CHILDLESS_TASK_DISPATCHER_NAMES = ['loopBreak', 'subflow'];
 
 export const SORT_OPTIONS = [
     {

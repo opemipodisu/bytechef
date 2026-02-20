@@ -3,6 +3,7 @@ import {IntegrationApi} from '@/ee/shared/middleware/embedded/configuration';
 import {IntegrationKeys} from '@/ee/shared/queries/embedded/integrations.queries';
 import AccountErrorPage from '@/pages/account/public/AccountErrorPage';
 import Login from '@/pages/account/public/Login';
+import OAuth2Redirect from '@/pages/account/public/OAuth2Redirect';
 import PasswordResetEmailSent from '@/pages/account/public/PasswordResetEmailSent';
 import PasswordResetFinish from '@/pages/account/public/PasswordResetFinish';
 import PasswordResetInit from '@/pages/account/public/PasswordResetInit';
@@ -46,6 +47,10 @@ const ProjectTemplate = lazy(() => import('@/pages/automation/template/project-t
 const ProjectTemplates = lazy(() => import('@/pages/automation/templates/project-templates/ProjectTemplates'));
 const Projects = lazy(() => import('@/pages/automation/projects/Projects'));
 const Sessions = lazy(() => import('@/pages/account/settings/Sessions'));
+<<<<<<< HEAD
+=======
+const ApprovalTasks = lazy(() => import('@/pages/automation/approval-tasks/ApprovalTasks'));
+>>>>>>> upstream/master
 const WorkflowChat = lazy(() => import('@/pages/automation/workflow-chat/WorkflowChat'));
 const WorkflowChatContainer = lazy(() => import('@/pages/automation/workflow-chat/WorkflowChatContainer'));
 const WorkflowTemplate = lazy(() => import('@/pages/automation/template/workflow-template/WorkflowTemplate'));
@@ -58,6 +63,9 @@ const ApiConnectors = lazy(() => import('@/ee/pages/settings/platform/api-connec
 const EmbeddedApiKeys = lazy(() => import('@/ee/pages/settings/embedded/api-keys/ApiKeys'));
 const AppEvents = lazy(() => import('@/ee/pages/embedded/app-events/AppEvents'));
 const AdminApiKeys = lazy(() => import('@/ee/pages/settings/platform/admin-api-keys/AdminApiKeys'));
+const IdentityProvidersPage = lazy(
+    () => import('@/ee/pages/settings/platform/identity-providers/IdentityProvidersPage')
+);
 const AutomationWorkflows = lazy(() => import('@/ee/pages/embedded/automation-workflows/AutomationWorkflows'));
 const ConnectedUsers = lazy(() => import('@/ee/pages/embedded/connected-users/ConnectedUsers'));
 const CustomComponents = lazy(() => import('@/ee/pages/settings/platform/custom-components/CustomComponents'));
@@ -251,6 +259,18 @@ const platformSettingsRoutes = {
         },
         {
             element: (
+                <PrivateRoute hasAnyAuthorities={[AUTHORITIES.ADMIN]}>
+                    <EEVersion>
+                        <LazyLoadWrapper>
+                            <IdentityProvidersPage />
+                        </LazyLoadWrapper>
+                    </EEVersion>
+                </PrivateRoute>
+            ),
+            path: 'identity-providers',
+        },
+        {
+            element: (
                 <PrivateRoute hasAnyAuthorities={[AUTHORITIES.ADMIN, AUTHORITIES.USER]}>
                     <EEVersion>
                         <LazyLoadWrapper>
@@ -291,6 +311,10 @@ const platformSettingsRoutes = {
             title: 'Notifications',
         },
         {
+            href: 'identity-providers',
+            title: 'Identity Providers',
+        },
+        {
             href: 'admin-api-keys',
             title: 'Admin API Keys',
         },
@@ -321,6 +345,10 @@ export const getRouter = (queryClient: QueryClient) =>
         {
             element: <Register />,
             path: '/register',
+        },
+        {
+            element: <OAuth2Redirect />,
+            path: '/oauth2/redirect',
         },
         {
             element: <PasswordResetInit />,
@@ -605,6 +633,19 @@ export const getRouter = (queryClient: QueryClient) =>
                                     path: 'chat',
                                 },
                                 {
+<<<<<<< HEAD
+=======
+                                    element: (
+                                        <PrivateRoute hasAnyAuthorities={[AUTHORITIES.ADMIN, AUTHORITIES.USER]}>
+                                            <LazyLoadWrapper>
+                                                <ApprovalTasks />
+                                            </LazyLoadWrapper>
+                                        </PrivateRoute>
+                                    ),
+                                    path: 'approval-tasks',
+                                },
+                                {
+>>>>>>> upstream/master
                                     children: [
                                         {
                                             index: true,

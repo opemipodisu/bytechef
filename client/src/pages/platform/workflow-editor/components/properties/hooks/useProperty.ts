@@ -8,6 +8,7 @@ import useWorkflowNodeDetailsPanelStore from '@/pages/platform/workflow-editor/s
 import deleteProperty from '@/pages/platform/workflow-editor/utils/deleteProperty';
 import {decodePath, encodeParameters, encodePath} from '@/pages/platform/workflow-editor/utils/encodingUtils';
 import saveProperty from '@/pages/platform/workflow-editor/utils/saveProperty';
+import {ERROR_MESSAGES} from '@/shared/errorMessages';
 import {
     ControlType,
     GetClusterElementParameterDisplayConditions200Response,
@@ -69,6 +70,7 @@ type UsePropertyReturnType = {
     handleDeleteCustomPropertyClick: (path: string) => void;
     handleFromAiClick: (fromAi: boolean) => void;
     handleInputChange: (event: ChangeEvent<HTMLInputElement> | ChangeEvent<HTMLTextAreaElement>) => void;
+    handleMentionInputValueChange: (value: string | number) => void;
     handleInputTypeSwitchButtonClick: () => void;
     handleJsonSchemaBuilderChange: (value?: SchemaRecordType) => void;
     handleMultiSelectChange: (value: string[]) => void;
@@ -108,6 +110,7 @@ type UsePropertyReturnType = {
     showInputTypeSwitchButton: boolean;
     type?: PropertyAllType['type'];
     typeIcon: ReactNode;
+    validatePropertyValue: (value: string | number) => boolean;
     workflow: Workflow;
 };
 
@@ -153,7 +156,7 @@ export const useProperty = ({
 
         return property.defaultValue || '';
     });
-    const [isFormulaMode, setIsFormulaMode] = useState(false);
+    const [isFormulaMode, setIsFormulaModeInternal] = useState(property.controlType === 'FORMULA_MODE');
     const [lookupDependsOnValues, setLookupDependsOnValues] = useState<Array<unknown> | undefined>();
     const [mentionInputValue, setMentionInputValue] = useState(property.defaultValue || '');
     const [mentionInput, setMentionInput] = useState(
@@ -208,8 +211,10 @@ export const useProperty = ({
         label,
         languageId,
         maxLength,
+        maxNumberPrecision,
         maxValue,
         minLength,
+        minNumberPrecision,
         minValue,
         name = property.name?.replace(/\s/g, '_'),
         numberPrecision,
@@ -218,9 +223,20 @@ export const useProperty = ({
         placeholder = '',
         properties,
         propertiesDataSource,
+        regex,
         required = false,
         type,
     } = property;
+
+    const {
+        DECIMAL_POINTS_NOT_ALLOWED,
+        INCORRECT_VALUE,
+        MAX_DECIMAL_PLACES,
+        MIN_DECIMAL_PLACES,
+        VALUE_DOES_NOT_MATCH_PATTERN,
+        VALUE_MUST_BE_VALID_INTEGER,
+        VALUE_MUST_BE_VALID_NUMBER,
+    } = ERROR_MESSAGES.PROPERTY;
 
     let {displayCondition} = property;
 
@@ -299,6 +315,90 @@ export const useProperty = ({
         });
     }
 
+    const validatePropertyValue = useCallback(
+        (value: string | number): boolean => {
+            const stringValue = typeof value === 'string' ? value : String(value);
+
+            if (typeof value === 'string' && (value.startsWith('=') || value.startsWith('${'))) {
+                return true;
+            }
+
+            if ((type === 'INTEGER' || type === 'NUMBER') && typeof value === 'string' && !value.startsWith('${')) {
+                const numericValue = parseFloat(value);
+
+                if (minValue != null && numericValue < minValue) {
+                    return false;
+                }
+
+                if (maxValue != null && numericValue > maxValue) {
+                    return false;
+                }
+
+                if (controlType === 'INTEGER' && !/^-?\d+$/.test(value)) {
+                    return false;
+                }
+
+                if (controlType === 'NUMBER' && !/^-?\d+(\.\d+)?$/.test(value)) {
+                    return false;
+                }
+
+                if (numberPrecision != null && value.includes('.')) {
+                    const decimalLength = value.split('.')[1]?.length ?? 0;
+
+                    if (numberPrecision === 0 || decimalLength > numberPrecision) {
+                        return false;
+                    }
+                }
+
+                if (value.includes('.')) {
+                    const decimalLength = value.split('.')[1]?.length ?? 0;
+
+                    if (minNumberPrecision != null && decimalLength < minNumberPrecision) {
+                        return false;
+                    }
+
+                    if (maxNumberPrecision != null && decimalLength > maxNumberPrecision) {
+                        return false;
+                    }
+                }
+
+                return true;
+            }
+
+            if (minLength != null && stringValue.length < minLength) {
+                return false;
+            }
+
+            if (maxLength != null && stringValue.length > maxLength) {
+                return false;
+            }
+
+            if (regex) {
+                try {
+                    if (new RegExp(regex).test(stringValue)) {
+                        return false;
+                    }
+                } catch {
+                    console.warn('Invalid regex provided: ', regex);
+                }
+            }
+
+            return true;
+        },
+        [
+            controlType,
+            maxLength,
+            maxNumberPrecision,
+            maxValue,
+            minLength,
+            minNumberPrecision,
+            minValue,
+            numberPrecision,
+            regex,
+            type,
+        ]
+    );
+
     const saveInputValue = useDebouncedCallback(() => {
         if (
             !currentComponent ||
@@ -311,6 +411,10 @@ export const useProperty = ({
         }
 
         const valueToSave = latestValueRef.current;
+
+        if (valueToSave !== undefined && valueToSave !== '' && !validatePropertyValue(valueToSave)) {
+            return;
+        }
 
         isSavingRef.current = true;
 
@@ -393,32 +497,46 @@ export const useProperty = ({
             const valueTooHigh = maxValue ? numericValue > maxValue : numericValue > Number.MAX_SAFE_INTEGER;
 
             const hasDecimalPoint = value.includes('.');
+            const decimalLength = hasDecimalPoint ? (value.split('.')[1]?.length ?? 0) : 0;
 
             const exceedsDecimalPrecision =
                 hasDecimalPoint &&
                 numberPrecision !== undefined &&
-                (numberPrecision === 0 || value.split('.')[1]?.length > numberPrecision);
+                (numberPrecision === 0 || decimalLength > numberPrecision);
+
+            const belowMinNumberPrecision =
+                hasDecimalPoint && minNumberPrecision != null && decimalLength < minNumberPrecision;
+            const aboveMaxNumberPrecision =
+                hasDecimalPoint && maxNumberPrecision != null && decimalLength > maxNumberPrecision;
 
             if (valueTooLow || valueTooHigh) {
                 setHasError(true);
 
-                setErrorMessage('Incorrect value');
+                setErrorMessage(INCORRECT_VALUE);
             } else if (controlType === 'INTEGER' && !/^-?\d+$/.test(value)) {
                 setHasError(true);
 
-                setErrorMessage('Value must be a valid integer');
+                setErrorMessage(VALUE_MUST_BE_VALID_INTEGER);
             } else if (controlType === 'NUMBER' && !/^-?\d+(\.\d+)?$/.test(value)) {
                 setHasError(true);
 
-                setErrorMessage('Value must be a valid number');
+                setErrorMessage(VALUE_MUST_BE_VALID_NUMBER);
             } else if (exceedsDecimalPrecision) {
                 setHasError(true);
 
                 if (numberPrecision === 0) {
-                    setErrorMessage('Decimal points are not allowed');
+                    setErrorMessage(DECIMAL_POINTS_NOT_ALLOWED);
                 } else {
-                    setErrorMessage(`Maximum ${numberPrecision} decimal places allowed`);
+                    setErrorMessage(MAX_DECIMAL_PLACES(numberPrecision));
                 }
+            } else if (belowMinNumberPrecision) {
+                setHasError(true);
+
+                setErrorMessage(MIN_DECIMAL_PLACES(minNumberPrecision!));
+            } else if (aboveMaxNumberPrecision) {
+                setHasError(true);
+
+                setErrorMessage(MAX_DECIMAL_PLACES(maxNumberPrecision!));
             } else {
                 setHasError(false);
             }
@@ -436,9 +554,21 @@ export const useProperty = ({
             const valueTooShort = minLength && value.length < minLength;
             const valueTooLong = maxLength && value.length > maxLength;
 
-            setHasError(!!valueTooShort || !!valueTooLong);
+            let regexMismatch = false;
 
-            setErrorMessage('Incorrect value');
+            if (regex && value && !value.startsWith('=')) {
+                try {
+                    regexMismatch = new RegExp(regex).test(value);
+                } catch {
+                    // Invalid regex from backend; skip regex validation
+                }
+            }
+
+            const hasValidationError = !!valueTooShort || !!valueTooLong || regexMismatch;
+
+            setHasError(hasValidationError);
+
+            setErrorMessage(regexMismatch ? VALUE_DOES_NOT_MATCH_PATTERN : INCORRECT_VALUE);
 
             setInputValue(value);
 
@@ -447,6 +577,42 @@ export const useProperty = ({
 
         saveInputValue();
     };
+
+    const handleMentionInputValueChange = useCallback(
+        (value: string | number) => {
+            setMentionInputValue(typeof value === 'number' ? String(value) : value);
+
+            const stringValue = typeof value === 'string' ? value : '';
+            const isExpression = typeof value === 'string' && (value.startsWith('=') || value.startsWith('${'));
+
+            if (!stringValue || isExpression) {
+                setHasError(false);
+
+                return;
+            }
+
+            const valueTooShort = minLength && stringValue.length < minLength;
+            const valueTooLong = maxLength && stringValue.length > maxLength;
+
+            let regexMismatch = false;
+
+            if (regex) {
+                try {
+                    regexMismatch = new RegExp(regex).test(stringValue);
+                } catch {
+                    console.warn('Invalid regex provided: ', regex);
+                }
+            }
+
+            const hasValidationError = !!valueTooShort || !!valueTooLong || regexMismatch;
+
+            const errorMessage = regexMismatch ? VALUE_DOES_NOT_MATCH_PATTERN : INCORRECT_VALUE;
+
+            setHasError(hasValidationError);
+            setErrorMessage(errorMessage);
+        },
+        [INCORRECT_VALUE, maxLength, minLength, regex, VALUE_DOES_NOT_MATCH_PATTERN]
+    );
 
     const handleInputTypeSwitchButtonClick = () => {
         setMentionInput(!mentionInput);
@@ -704,6 +870,17 @@ export const useProperty = ({
         ]
     );
 
+    const setIsFormulaMode: Dispatch<SetStateAction<boolean>> = useCallback(
+        (value) => {
+            if (property.controlType === 'FORMULA_MODE') {
+                return;
+            }
+
+            setIsFormulaModeInternal(value);
+        },
+        [property.controlType]
+    );
+
     const isFromAi = useMemo(() => {
         if (!currentComponent?.metadata?.ui?.fromAi || !path) {
             return false;
@@ -857,6 +1034,43 @@ export const useProperty = ({
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
+    // set error state for mention input
+    useEffect(() => {
+        if (!mentionInput) {
+            return;
+        }
+
+        const stringValue = typeof mentionInputValue === 'string' ? mentionInputValue : '';
+
+        const isExpression =
+            typeof mentionInputValue === 'string' &&
+            (mentionInputValue.startsWith('=') || mentionInputValue.startsWith('${'));
+
+        if (!stringValue || isExpression) {
+            setHasError(false);
+
+            return;
+        }
+
+        const valueTooShort = minLength && stringValue.length < minLength;
+        const valueTooLong = maxLength && stringValue.length > maxLength;
+
+        let regexMismatch = false;
+
+        if (regex) {
+            try {
+                regexMismatch = new RegExp(regex).test(stringValue);
+            } catch {
+                // Invalid regex from backend; skip regex validation
+            }
+        }
+
+        const hasValidationError = !!valueTooShort || !!valueTooLong || regexMismatch;
+
+        setHasError(hasValidationError);
+        setErrorMessage(regexMismatch ? VALUE_DOES_NOT_MATCH_PATTERN : INCORRECT_VALUE);
+    }, [INCORRECT_VALUE, mentionInput, mentionInputValue, maxLength, minLength, regex, VALUE_DOES_NOT_MATCH_PATTERN]);
+
     // set value to propertyParameterValue
     useEffect(() => {
         // Skip updating if a save operation is in progress
@@ -988,6 +1202,10 @@ export const useProperty = ({
         if (controlType === 'NULL') {
             setShowInputTypeSwitchButton(false);
         }
+
+        if (controlType === 'FORMULA_MODE') {
+            setShowInputTypeSwitchButton(false);
+        }
     }, [controlType, expressionEnabled]);
 
     // set propertyParameterValue on workflow definition change
@@ -1080,6 +1298,7 @@ export const useProperty = ({
         handleInputChange,
         handleInputTypeSwitchButtonClick,
         handleJsonSchemaBuilderChange,
+        handleMentionInputValueChange,
         handleMultiSelectChange,
         handleSelectChange,
         hasError,
@@ -1115,6 +1334,7 @@ export const useProperty = ({
         showInputTypeSwitchButton,
         type,
         typeIcon,
+        validatePropertyValue,
         workflow,
     };
 };

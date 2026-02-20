@@ -71,7 +71,6 @@ import com.bytechef.message.broker.memory.MemoryMessageBroker.Receiver;
 import com.bytechef.message.event.MessageEvent;
 import com.bytechef.message.route.MessageRoute;
 import com.bytechef.platform.job.sync.exception.TaskExecutionErrorType;
-import com.bytechef.platform.webhook.executor.constant.WebhookConstants;
 import com.bytechef.platform.worker.task.WebhookResponseTaskExecutionPostOutputProcessor;
 import com.bytechef.tenant.TenantContext;
 import com.bytechef.tenant.util.TenantCacheKeyUtils;
@@ -99,7 +98,7 @@ import org.springframework.core.task.TaskExecutor;
  */
 public class JobSyncExecutor {
 
-    private static final Logger LOGGER = LoggerFactory.getLogger(JobSyncExecutor.class);
+    private static final Logger logger = LoggerFactory.getLogger(JobSyncExecutor.class);
 
     private static final int NO_TIMEOUT = -1;
     private static final int UNLIMITED_TASK_EXECUTIONS = -1;
@@ -132,14 +131,15 @@ public class JobSyncExecutor {
 
         this(
             contextService, evaluator, jobService, maxTaskExecutions, memoryMessageFactory, List.of(), List.of(),
-            taskDispatcherPreSendProcessors, List.of(), taskExecutionService, taskExecutor, taskHandlerRegistry,
-            taskFileStorage, timeout, workflowService);
+            List.of(), taskDispatcherPreSendProcessors, List.of(), taskExecutionService, taskExecutor,
+            taskHandlerRegistry, taskFileStorage, timeout, workflowService);
     }
 
     @SuppressFBWarnings("EI")
     public JobSyncExecutor(
         ContextService contextService, Evaluator evaluator, JobService jobService, int maxTaskExecutions,
-        MemoryMessageFactory memoryMessageFactory, List<TaskCompletionHandlerFactory> taskCompletionHandlerFactories,
+        MemoryMessageFactory memoryMessageFactory, List<ApplicationEventListener> coordinatorApplicationEventListeners,
+        List<TaskCompletionHandlerFactory> taskCompletionHandlerFactories,
         List<TaskDispatcherAdapterFactory> taskDispatcherAdapterFactories,
         List<TaskDispatcherPreSendProcessor> taskDispatcherPreSendProcessors,
         List<TaskDispatcherResolverFactory> taskDispatcherResolverFactories, TaskExecutionService taskExecutionService,
@@ -148,8 +148,8 @@ public class JobSyncExecutor {
 
         this.contextService = contextService;
 
-        MemoryMessageBroker coordinatorMemoryMessageBroker =
-            memoryMessageFactory.get(MemoryMessageFactory.Role.COORDINATOR);
+        MemoryMessageBroker coordinatorMemoryMessageBroker = memoryMessageFactory.get(
+            MemoryMessageFactory.Role.COORDINATOR);
 
         this.coordinatorEventPublisher = createEventPublisher(coordinatorMemoryMessageBroker);
 
@@ -226,9 +226,10 @@ public class JobSyncExecutor {
                 Stream.of(defaultTaskCompletionHandler)));
 
         TaskCoordinator taskCoordinator = new TaskCoordinator(
-            getCoordinatorApplicationEventListeners(taskExecutionService, jobService, taskDispatcherChain), List.of(),
-            coordinatorEventPublisher, jobExecutor, jobService, taskCompletionHandlerChain, taskDispatcherChain,
-            taskExecutionService);
+            getCoordinatorApplicationEventListeners(
+                coordinatorApplicationEventListeners, taskExecutionService, jobService, taskDispatcherChain),
+            List.of(), coordinatorEventPublisher, jobExecutor, jobService, taskCompletionHandlerChain,
+            taskDispatcherChain, taskExecutionService);
 
         receive(
             coordinatorMemoryMessageBroker, TaskCoordinatorMessageRoute.APPLICATION_EVENTS,
@@ -374,7 +375,44 @@ public class JobSyncExecutor {
             checkForError(job);
         }
 
-        return checkForWebhookResponse(job);
+        return job;
+    }
+
+    /**
+     * Waits for the completion of a job identified by the specified job ID while invoking a callback for each completed
+     * task execution. Unlike {@link #awaitJob(long, boolean)}, this method does not check for webhook responses
+     * internally — the caller is expected to handle webhook response collection via the callback.
+     *
+     * @param jobId                         the unique identifier of the job to wait for completion
+     * @param checkForError                 a flag indicating whether to check for errors in the completed job
+     * @param taskExecutionCompleteCallback a callback invoked for each completed task execution during the job's
+     *                                      lifecycle
+     * @return the completed job after processing
+     */
+    public Job awaitJob(
+        long jobId, boolean checkForError, Consumer<TaskExecutionCompleteEvent> taskExecutionCompleteCallback) {
+
+        AutoCloseable listenerHandle = addTaskExecutionCompleteListener(jobId, taskExecutionCompleteCallback);
+
+        try {
+            waitForJobCompletion(jobId);
+        } finally {
+            try {
+                listenerHandle.close();
+            } catch (Exception exception) {
+                if (logger.isTraceEnabled()) {
+                    logger.trace(exception.getMessage(), exception);
+                }
+            }
+        }
+
+        Job job = jobService.getJob(jobId);
+
+        if (checkForError) {
+            checkForError(job);
+        }
+
+        return job;
     }
 
     /**
@@ -399,21 +437,26 @@ public class JobSyncExecutor {
     }
 
     /**
-     * Executes a job based on the provided job parameters, job factory function, and error check flag.
+     * Executes a job based on the provided job parameters, job factory function, and error check flag. Additionally
+     * registers a task execution completion callback that is invoked for each task that completes during the job
+     * execution.
      *
-     * @param jobParametersDTO   the job parameters used to configure and initiate the job
-     * @param jobFactoryFunction the function used to create an instance of the job
-     * @param checkForError      a flag indicating whether to check for errors during execution
+     * @param jobParametersDTO              the job parameters used to configure and initiate the job
+     * @param jobFactoryFunction            the function used to create an instance of the job
+     * @param checkForError                 a flag indicating whether to check for errors during execution
+     * @param taskExecutionCompleteCallback a callback invoked for each completed task execution during the job's
+     *                                      lifecycle
      * @return the executed job
      */
     public Job execute(
-        JobParametersDTO jobParametersDTO, JobFactoryFunction jobFactoryFunction, boolean checkForError) {
+        JobParametersDTO jobParametersDTO, JobFactoryFunction jobFactoryFunction, boolean checkForError,
+        Consumer<TaskExecutionCompleteEvent> taskExecutionCompleteCallback) {
 
         JobFacade jobFacade = new JobFacadeImpl(
             coordinatorEventPublisher, contextService, new JobServiceWrapper(jobFactoryFunction), taskExecutionService,
             taskFileStorage, workflowService);
 
-        return execute(jobParametersDTO, jobFacade, checkForError);
+        return executeWithCallback(jobParametersDTO, jobFacade, checkForError, taskExecutionCompleteCallback);
     }
 
     /**
@@ -472,7 +515,16 @@ public class JobSyncExecutor {
             checkForError(job);
         }
 
-        return checkForWebhookResponse(job);
+        return job;
+    }
+
+    private Job executeWithCallback(
+        JobParametersDTO jobParametersDTO, JobFacade jobFacade, boolean checkForError,
+        Consumer<TaskExecutionCompleteEvent> taskExecutionCompleteCallback) {
+
+        long jobId = jobFacade.createJob(jobParametersDTO);
+
+        return awaitJob(jobId, checkForError, taskExecutionCompleteCallback);
     }
 
     private void handleCoordinatorApplicationEvent(
@@ -519,8 +571,8 @@ public class JobSyncExecutor {
         try {
             notifyErrorListeners(event);
         } catch (Exception exception) {
-            if (LOGGER.isDebugEnabled()) {
-                LOGGER.debug(exception.getMessage(), exception);
+            if (logger.isDebugEnabled()) {
+                logger.debug(exception.getMessage(), exception);
             }
         }
 
@@ -529,12 +581,12 @@ public class JobSyncExecutor {
         try {
             taskExecutionErrorEventListener.onErrorEvent(event);
         } catch (IllegalStateException exception) {
-            if (LOGGER.isTraceEnabled()) {
-                LOGGER.trace("Error while handling ERROR_EVENTS in default listener", exception);
+            if (logger.isTraceEnabled()) {
+                logger.trace("Error while handling ERROR_EVENTS in default listener", exception);
             }
         } catch (Exception exception) {
-            if (LOGGER.isDebugEnabled()) {
-                LOGGER.debug(
+            if (logger.isDebugEnabled()) {
+                logger.debug(
                     "Error while handling ERROR_EVENTS in default listener (ignored in this context)", exception);
             }
         }
@@ -550,8 +602,8 @@ public class JobSyncExecutor {
         Job job = jobOptional.get();
 
         if (job.getStatus() != Job.Status.STARTED) {
-            if (LOGGER.isDebugEnabled()) {
-                LOGGER.debug(
+            if (logger.isDebugEnabled()) {
+                logger.debug(
                     "Skipping stop event for job id={} as it is already in status {}", event.getJobId(),
                     job.getStatus());
             }
@@ -572,8 +624,8 @@ public class JobSyncExecutor {
         try {
             taskCoordinator.onTaskExecutionCompleteEvent(event);
         } catch (Exception exception) {
-            if (LOGGER.isDebugEnabled()) {
-                LOGGER.debug(
+            if (logger.isDebugEnabled()) {
+                logger.debug(
                     "Error while handling TASK_EXECUTION_COMPLETE_EVENTS in coordinator", exception);
             }
         }
@@ -594,8 +646,8 @@ public class JobSyncExecutor {
         Job job = jobService.getJob(jobId);
 
         if (job.getStatus() != Job.Status.STARTED) {
-            if (LOGGER.isDebugEnabled()) {
-                LOGGER.debug("Skipping task scheduling for non-STARTED job (status={}): {}", job.getStatus(), jobId);
+            if (logger.isDebugEnabled()) {
+                logger.debug("Skipping task scheduling for non-STARTED job (status={}): {}", job.getStatus(), jobId);
             }
 
             return;
@@ -619,35 +671,14 @@ public class JobSyncExecutor {
             String message =
                 "Task execution failed for job " + job.getId() + " but no error details are available.";
 
-            if (LOGGER.isWarnEnabled()) {
-                LOGGER.warn(
+            if (logger.isWarnEnabled()) {
+                logger.warn(
                     "Detected FAILED task execution without error details for jobId={}, taskExecutionId={}",
                     job.getId(), taskExecution.getId());
             }
 
             throw new ExecutionException(message, TaskExecutionErrorType.TASK_EXECUTION_FAILED);
         }
-    }
-
-    private Job checkForWebhookResponse(Job job) {
-        long jobId = Validate.notNull(job.getId(), "id");
-
-        return taskExecutionService.fetchLastJobTaskExecution(jobId)
-            .map(lastTaskExecution -> {
-                Map<String, ?> metadata = lastTaskExecution.getMetadata();
-
-                if (metadata.containsKey(WebhookConstants.WEBHOOK_RESPONSE)) {
-                    job.setOutputs(
-                        taskFileStorage.storeJobOutputs(
-                            jobId,
-                            Map.of(
-                                WebhookConstants.WEBHOOK_RESPONSE,
-                                taskFileStorage.readTaskExecutionOutput(lastTaskExecution.getOutput()))));
-                }
-
-                return job;
-            })
-            .orElse(job);
     }
 
     private static <T> Cache<String, CopyOnWriteArrayList<T>> createCache() {
@@ -658,10 +689,12 @@ public class JobSyncExecutor {
     }
 
     private List<ApplicationEventListener> getCoordinatorApplicationEventListeners(
-        TaskExecutionService taskExecutionService, JobService jobService,
-        TaskDispatcher<? super Task> taskDispatcher) {
+        List<ApplicationEventListener> applicationEventListeners, TaskExecutionService taskExecutionService,
+        JobService jobService, TaskDispatcher<? super Task> taskDispatcher) {
 
-        return List.of(new TaskStartedApplicationEventListener(taskExecutionService, taskDispatcher, jobService));
+        return CollectionUtils.concat(
+            applicationEventListeners,
+            List.of(new TaskStartedApplicationEventListener(taskExecutionService, taskDispatcher, jobService)));
     }
 
     private static String getKey(long jobId) {
@@ -696,8 +729,8 @@ public class JobSyncExecutor {
                 jobId = Validate.notNull(taskExecution.getJobId(), "jobId");
             }
         } catch (Exception exception) {
-            if (LOGGER.isDebugEnabled()) {
-                LOGGER.debug(exception.getMessage(), exception);
+            if (logger.isDebugEnabled()) {
+                logger.debug(exception.getMessage(), exception);
             }
         }
 
@@ -714,8 +747,8 @@ public class JobSyncExecutor {
             try {
                 listener.accept(event);
             } catch (Exception exception) {
-                if (LOGGER.isDebugEnabled()) {
-                    LOGGER.debug(exception.getMessage(), exception);
+                if (logger.isDebugEnabled()) {
+                    logger.debug(exception.getMessage(), exception);
                 }
             }
         }
@@ -733,8 +766,8 @@ public class JobSyncExecutor {
                 }
             }
         } catch (Exception exception) {
-            if (LOGGER.isDebugEnabled()) {
-                LOGGER.debug(exception.getMessage(), exception);
+            if (logger.isDebugEnabled()) {
+                logger.debug(exception.getMessage(), exception);
             }
         }
 
@@ -752,8 +785,8 @@ public class JobSyncExecutor {
             try {
                 listener.accept(event);
             } catch (Exception exception) {
-                if (LOGGER.isDebugEnabled()) {
-                    LOGGER.debug(exception.getMessage(), exception);
+                if (logger.isDebugEnabled()) {
+                    logger.debug(exception.getMessage(), exception);
                 }
             }
         }
@@ -770,8 +803,8 @@ public class JobSyncExecutor {
             try {
                 listener.accept(event);
             } catch (Exception exception) {
-                if (LOGGER.isDebugEnabled()) {
-                    LOGGER.debug(exception.getMessage(), exception);
+                if (logger.isDebugEnabled()) {
+                    logger.debug(exception.getMessage(), exception);
                 }
             }
         }
@@ -788,8 +821,8 @@ public class JobSyncExecutor {
             try {
                 listener.accept(event);
             } catch (Exception exception) {
-                if (LOGGER.isDebugEnabled()) {
-                    LOGGER.debug(exception.getMessage(), exception);
+                if (logger.isDebugEnabled()) {
+                    logger.debug(exception.getMessage(), exception);
                 }
             }
         }
@@ -829,8 +862,8 @@ public class JobSyncExecutor {
                 }
             }
         } catch (Exception exception) {
-            if (LOGGER.isTraceEnabled()) {
-                LOGGER.trace(exception.getMessage(), exception);
+            if (logger.isTraceEnabled()) {
+                logger.trace(exception.getMessage(), exception);
             }
         }
 
@@ -843,8 +876,8 @@ public class JobSyncExecutor {
                 }
             }
         } catch (InterruptedException | TimeoutException exception) {
-            if (LOGGER.isTraceEnabled()) {
-                LOGGER.trace(exception.getMessage());
+            if (logger.isTraceEnabled()) {
+                logger.trace(exception.getMessage());
             }
 
             job.setStatus(Job.Status.FAILED);

@@ -12,9 +12,17 @@ import com.bytechef.ee.tenant.multi.security.web.authentication.MultiTenantAuthe
 import com.bytechef.ee.tenant.multi.security.web.authentication.MultiTenantAuthenticationSuccessHandler;
 import com.bytechef.ee.tenant.multi.security.web.filter.MultiTenantInternalFilter;
 import com.bytechef.platform.annotation.ConditionalOnEEVersion;
+<<<<<<< HEAD
 import com.bytechef.platform.user.service.AuthorityService;
 import com.bytechef.tenant.annotation.ConditionalOnMultiTenant;
 import com.bytechef.tenant.service.TenantService;
+=======
+import com.bytechef.platform.security.web.config.TwoFactorAuthenticationCustomizer;
+import com.bytechef.platform.user.service.AuthorityService;
+import com.bytechef.tenant.annotation.ConditionalOnMultiTenant;
+import com.bytechef.tenant.service.TenantService;
+import org.springframework.beans.factory.ObjectProvider;
+>>>>>>> upstream/master
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -34,8 +42,11 @@ public class MultiTenantSecurityConfiguration {
     }
 
     @Bean
-    MultiTenantAuthenticationSuccessHandler multiTenantAuthenticationSuccessHandler(TenantService tenantService) {
-        return new MultiTenantAuthenticationSuccessHandler(tenantService);
+    MultiTenantAuthenticationSuccessHandler multiTenantAuthenticationSuccessHandler(
+        TenantService tenantService,
+        ObjectProvider<TwoFactorAuthenticationCustomizer> twoFactorAuthenticationCustomizerProvider) {
+
+        return new MultiTenantAuthenticationSuccessHandler(tenantService, twoFactorAuthenticationCustomizerProvider);
     }
 
     @Bean

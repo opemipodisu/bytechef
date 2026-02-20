@@ -1,5 +1,3 @@
-/* eslint-disable sort-keys */
-
 import {createStore, useStore} from 'zustand';
 import {devtools} from 'zustand/middleware';
 
@@ -28,19 +26,29 @@ export interface ApplicationInfoI {
     } | null;
     featureFlags: Record<string, boolean>;
     helpHub: {
-        enabled: boolean;
         commandBar: {
             orgId: string | undefined;
         };
+        enabled: boolean;
+    };
+    knowledgeBase: {
+        enabled: boolean;
     };
     loading: boolean;
     signUp: {
         activationRequired: boolean;
         enabled: boolean;
     };
+    socialLogin: {
+        enabled: boolean;
+    };
     templatesSubmissionForm: {
         projects: string;
         workflows: string;
+    };
+    userGuiding: {
+        containerId: string | undefined;
+        enabled: boolean;
     };
 
     getApplicationInfo: () => Promise<void>;
@@ -70,21 +78,6 @@ export const applicationInfoStore = createStore<ApplicationInfoI>()(
                 },
                 application: null,
                 featureFlags: {},
-                loading: false,
-                helpHub: {
-                    enabled: true,
-                    commandBar: {
-                        orgId: undefined,
-                    },
-                },
-                signUp: {
-                    activationRequired: false,
-                    enabled: true,
-                },
-                templatesSubmissionForm: {
-                    projects: undefined,
-                    workflow: undefined,
-                },
 
                 getApplicationInfo: async () => {
                     if (get().loading) {
@@ -115,14 +108,49 @@ export const applicationInfoStore = createStore<ApplicationInfoI>()(
                             application: json.application,
                             featureFlags: json.featureFlags,
                             helpHub: {
-                                enabled: json.helpHub.enabled === 'true',
                                 commandBar: json.helpHub.commandBar,
+                                enabled: json.helpHub.enabled === 'true',
+                            },
+                            knowledgeBase: {
+                                enabled: json.knowledgeBase?.enabled === 'true',
                             },
                             loading: false,
                             signUp: json.signUp,
+                            socialLogin: {
+                                enabled: json.socialLogin?.enabled === 'true',
+                            },
                             templatesSubmissionForm: json.templatesSubmissionForm,
+                            userGuiding: {
+                                containerId: json.userGuiding?.containerId,
+                                enabled: json.userGuiding?.enabled === 'true',
+                            },
                         }));
                     }
+                },
+                helpHub: {
+                    commandBar: {
+                        orgId: undefined,
+                    },
+                    enabled: true,
+                },
+                knowledgeBase: {
+                    enabled: false,
+                },
+                loading: false,
+                signUp: {
+                    activationRequired: false,
+                    enabled: true,
+                },
+                socialLogin: {
+                    enabled: false,
+                },
+                templatesSubmissionForm: {
+                    projects: undefined,
+                    workflow: undefined,
+                },
+                userGuiding: {
+                    containerId: undefined,
+                    enabled: false,
                 },
             };
         },

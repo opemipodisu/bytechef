@@ -225,6 +225,21 @@ public class WorkflowNodeParameterFacadeImpl implements WorkflowNodeParameterFac
     }
 
     @Override
+    public Set<String> getClusterElementMissingRequiredProperties(
+        String workflowId, String workflowNodeName, String clusterElementTypeName,
+        String clusterElementWorkflowNodeName) {
+
+        Workflow workflow = workflowService.getWorkflow(workflowId);
+
+        Map<String, ?> definitionMap = JsonUtils.readMap(workflow.getDefinition());
+
+        WorkflowNodeStructure workflowNodeStructure = getWorkflowNodeStructure(
+            workflowNodeName, clusterElementTypeName, clusterElementWorkflowNodeName, definitionMap);
+
+        return Set.copyOf(workflowNodeStructure.missingRequiredProperties);
+    }
+
+    @Override
     public DisplayConditionResultDTO getWorkflowNodeDisplayConditions(
         String workflowId, String workflowNodeName, long environmentId) {
 
@@ -252,6 +267,18 @@ public class WorkflowNodeParameterFacadeImpl implements WorkflowNodeParameterFac
 
         return new DisplayConditionResultDTO(
             displayConditionMap, new ArrayList<>(workflowNodeStructure.missingRequiredProperties));
+    }
+
+    @Override
+    public Set<String> getWorkflowNodeMissingRequiredProperties(String workflowId, String workflowNodeName) {
+        Workflow workflow = workflowService.getWorkflow(workflowId);
+
+        Map<String, ?> definitionMap = JsonUtils.readMap(workflow.getDefinition());
+
+        WorkflowNodeStructure workflowNodeStructure = getWorkflowNodeStructure(
+            workflowNodeName, null, null, definitionMap);
+
+        return Set.copyOf(workflowNodeStructure.missingRequiredProperties);
     }
 
     @Override
@@ -355,10 +382,14 @@ public class WorkflowNodeParameterFacadeImpl implements WorkflowNodeParameterFac
             return false;
         }
 
+        // Remove string literals (single and double quoted, including those with escaped quotes)
+        String conditionWithoutStrings = displayCondition.replaceAll(
+            "'(?:[^'\\\\]|\\\\.)*'|\"(?:[^\"\\\\]|\\\\.)*\"", "");
+
         String regex = "(^|.*\\W)" + parameterPath + "(\\W.*|$)";
 
         Pattern pattern = Pattern.compile(regex);
-        Matcher matcher = pattern.matcher(displayCondition);
+        Matcher matcher = pattern.matcher(conditionWithoutStrings);
 
         return matcher.find();
     }
@@ -1276,20 +1307,42 @@ public class WorkflowNodeParameterFacadeImpl implements WorkflowNodeParameterFac
         if (type == null) {
             dynamicPropertyTypesMap.remove(path);
 
+            String childPrefixDot = path + ".";
+            String childPrefixBracket = path + "[";
+
+            for (String key : new HashSet<>(dynamicPropertyTypesMap.keySet())) {
+                if (key.startsWith(childPrefixDot) || key.startsWith(childPrefixBracket)) {
+                    dynamicPropertyTypesMap.remove(key);
+                }
+            }
+
             if (path.contains("[")) {
-                List<Integer> pathIndexes = extractIndexes(path);
-                String pathPrefix = path.substring(0, path.lastIndexOf("["));
+                int lastBracketStart = path.lastIndexOf("[");
+                int lastBracketEnd = path.indexOf("]", lastBracketStart);
+
+                int deletedIndex = Integer.parseInt(path.substring(lastBracketStart + 1, lastBracketEnd));
+
+                String pathPrefix = path.substring(0, lastBracketStart);
+
+                String siblingPrefix = pathPrefix + "[";
 
                 for (String key : new HashSet<>(dynamicPropertyTypesMap.keySet())) {
-                    List<Integer> keyIndexes = extractIndexes(key);
+                    if (!key.startsWith(siblingPrefix)) {
+                        continue;
+                    }
 
-                    if (key.startsWith(pathPrefix) && !keyIndexes.isEmpty() &&
-                        pathIndexes.getLast() < keyIndexes.getLast()) {
+                    String afterPrefix = key.substring(pathPrefix.length());
+                    Matcher siblingMatcher = ARRAY_INDEX_VALUE_PATTERN.matcher(afterPrefix);
 
-                        dynamicPropertyTypesMap.put(
-                            pathPrefix + "[" + (keyIndexes.getLast() - 1) +
-                                path.substring(path.lastIndexOf("[") + 2, path.lastIndexOf("]") + 1),
-                            dynamicPropertyTypesMap.remove(key));
+                    if (siblingMatcher.find() && siblingMatcher.start() == 0) {
+                        int siblingIndex = Integer.parseInt(siblingMatcher.group(1));
+
+                        if (siblingIndex > deletedIndex) {
+                            String newKey = pathPrefix + "[" + (siblingIndex - 1) + "]" +
+                                afterPrefix.substring(siblingMatcher.end());
+
+                            dynamicPropertyTypesMap.put(newKey, dynamicPropertyTypesMap.remove(key));
+                        }
                     }
                 }
             }

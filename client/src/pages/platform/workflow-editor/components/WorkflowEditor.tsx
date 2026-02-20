@@ -1,34 +1,30 @@
-import useDataPillPanelStore from '@/pages/platform/workflow-editor/stores/useDataPillPanelStore';
-import useRightSidebarStore from '@/pages/platform/workflow-editor/stores/useRightSidebarStore';
 import useWorkflowDataStore from '@/pages/platform/workflow-editor/stores/useWorkflowDataStore';
+<<<<<<< HEAD
 import useWorkflowNodeDetailsPanelStore from '@/pages/platform/workflow-editor/stores/useWorkflowNodeDetailsPanelStore';
 import useWorkflowTestChatStore from '@/pages/platform/workflow-editor/stores/useWorkflowTestChatStore';
 import {useCopilotStore} from '@/shared/components/copilot/stores/useCopilotStore';
 import {CANVAS_BACKGROUND_COLOR, MINIMAP_MASK_COLOR, MINIMAP_NODE_COLOR} from '@/shared/constants';
+=======
+import {CANVAS_BACKGROUND_COLOR} from '@/shared/constants';
+>>>>>>> upstream/master
 import {
     ComponentDefinitionBasic,
     TaskDispatcherDefinitionBasic,
     Workflow,
 } from '@/shared/middleware/platform/configuration';
+<<<<<<< HEAD
 import {ClickedDefinitionType} from '@/shared/types';
 import {Background, BackgroundVariant, Controls, MiniMap, ReactFlow, useReactFlow} from '@xyflow/react';
 import {DragEventHandler, useCallback, useEffect, useMemo} from 'react';
 import {twMerge} from 'tailwind-merge';
+=======
+import {Background, BackgroundVariant, ControlButton, Controls, ReactFlow} from '@xyflow/react';
+import {ArrowDownIcon, ArrowRightIcon, BrushCleaningIcon} from 'lucide-react';
+>>>>>>> upstream/master
 import {useShallow} from 'zustand/react/shallow';
 
-import LabeledBranchCaseEdge from '../edges/LabeledBranchCaseEdge';
-import PlaceholderEdge from '../edges/PlaceholderEdge';
-import WorkflowEdge from '../edges/WorkflowEdge';
-import useHandleDrop from '../hooks/useHandleDrop';
-import useLayout from '../hooks/useLayout';
-import AiAgentNode from '../nodes/AiAgentNode';
-import PlaceholderNode from '../nodes/PlaceholderNode';
-import ReadOnlyNode from '../nodes/ReadOnlyNode';
-import ReadOnlyPlaceholderNode from '../nodes/ReadOnlyPlaceholderNode';
-import TaskDispatcherBottomGhostNode from '../nodes/TaskDispatcherBottomGhostNode';
-import TaskDispatcherLeftGhostNode from '../nodes/TaskDispatcherLeftGhostNode';
-import TaskDispatcherTopGhostNode from '../nodes/TaskDispatcherTopGhostNode';
-import WorkflowNode from '../nodes/WorkflowNode';
+import useWorkflowEditorCanvas from '../hooks/useWorkflowEditorCanvas';
+import useLayoutDirectionStore from '../stores/useLayoutDirectionStore';
 
 type ConditionalWorkflowEditorPropsType =
     | {
@@ -56,20 +52,14 @@ const WorkflowEditor = ({
     readOnlyWorkflow,
     taskDispatcherDefinitions,
 }: WorkflowEditorPropsType & ConditionalWorkflowEditorPropsType) => {
-    let workflow = useWorkflowDataStore((state) => state.workflow);
-
-    if (!workflow.tasks && readOnlyWorkflow) {
-        workflow = {...workflow, ...readOnlyWorkflow};
-    }
-
-    const {edges, nodes, onEdgesChange, onNodesChange} = useWorkflowDataStore(
+    const {edges, nodes, onEdgesChange} = useWorkflowDataStore(
         useShallow((state) => ({
             edges: state.edges,
             nodes: state.nodes,
             onEdgesChange: state.onEdgesChange,
-            onNodesChange: state.onNodesChange,
         }))
     );
+<<<<<<< HEAD
     const copilotPanelOpen = useCopilotStore((state) => state.copilotPanelOpen);
     const dataPillPanelOpen = useDataPillPanelStore((state) => state.dataPillPanelOpen);
     const rightSidebarOpen = useRightSidebarStore((state) => state.rightSidebarOpen);
@@ -97,192 +87,32 @@ const WorkflowEditor = ({
             workflow: WorkflowNode,
         }),
         []
+=======
+    const {layoutDirection, setLayoutDirection} = useLayoutDirectionStore(
+        useShallow((state) => ({
+            layoutDirection: state.layoutDirection,
+            setLayoutDirection: state.setLayoutDirection,
+        }))
+>>>>>>> upstream/master
     );
 
-    const edgeTypes = useMemo(
-        () => ({
-            labeledBranchCase: LabeledBranchCaseEdge,
-            placeholder: PlaceholderEdge,
-            workflow: WorkflowEdge,
-        }),
-        []
-    );
-
-    const onDragOver: DragEventHandler = useCallback((event) => {
-        if (event.target instanceof HTMLButtonElement && event.target.dataset.nodeType === 'workflow') {
-            return;
-        }
-
-        event.preventDefault();
-
-        event.dataTransfer.dropEffect = 'move';
-    }, []);
-
-    const onDrop: DragEventHandler = useCallback((event) => {
-        const droppedNodeData = event.dataTransfer.getData('application/reactflow');
-
-        let droppedNodeType = '';
-        let droppedNodeName;
-
-        if (droppedNodeData.includes('--')) {
-            droppedNodeName = droppedNodeData.split('--')[0];
-            droppedNodeType = droppedNodeData.split('--')[1];
-        } else {
-            droppedNodeName = droppedNodeData;
-        }
-
-        let droppedNode = componentDefinitions.find((node) => node.name === droppedNodeName) as
-            | ClickedDefinitionType
-            | undefined;
-
-        if (!droppedNode) {
-            const taskDispatcherNode = taskDispatcherDefinitions.find((node) => node.name === droppedNodeName);
-
-            if (taskDispatcherNode) {
-                droppedNode = {...taskDispatcherNode, taskDispatcher: true} as ClickedDefinitionType;
-            }
-        }
-
-        if (!droppedNode) {
-            return;
-        }
-
-        if (droppedNodeType === 'trigger') {
-            droppedNode = {
-                ...droppedNode,
-                trigger: true,
-            };
-
-            const targetChildNode = (event.target as HTMLElement).closest('.react-flow__node > div') as HTMLElement;
-
-            const targetNodeType = targetChildNode?.dataset.nodetype;
-
-            const targetNodeElement =
-                event.target instanceof HTMLElement
-                    ? targetChildNode?.parentNode
-                    : (event.target as SVGElement).closest('.react-flow__node');
-
-            if (targetNodeType === 'trigger' && targetNodeElement instanceof HTMLElement) {
-                const targetNodeId = targetNodeElement.dataset.id;
-
-                if (!targetNodeId) {
-                    return;
-                }
-
-                const targetNode = nodes.find((node) => node.id === targetNodeId);
-
-                if (targetNode) {
-                    handleDropOnTriggerNode(droppedNode);
-                }
-
-                return;
-            }
-        } else {
-            const isTargetNode = event.target instanceof HTMLElement;
-            const isTargetEdge = event.target instanceof SVGElement;
-
-            if (isTargetNode) {
-                const targetNodeElement = (event.target as HTMLElement).closest('.react-flow__node') as HTMLElement;
-
-                if (!targetNodeElement || targetNodeElement?.dataset.nodetype === 'trigger') {
-                    return;
-                }
-
-                const targetNodeId = targetNodeElement.dataset.id!;
-
-                const {nodes} = useWorkflowDataStore.getState();
-
-                const targetNode = nodes.find((node) => node.id === targetNodeId);
-
-                if (targetNode && targetNode.type === 'placeholder') {
-                    if (targetNode?.position.x === 0 && targetNode?.position.y === 0) {
-                        return;
-                    }
-
-                    handleDropOnPlaceholderNode(targetNode, droppedNode);
-                }
-            } else if (isTargetEdge) {
-                const getClosestEdgeElement = (element: HTMLElement): HTMLElement | null => {
-                    let current: HTMLElement | null = element;
-
-                    while (current) {
-                        if (
-                            current.tagName === 'DIV' &&
-                            current.id &&
-                            current.id.match(/^.+=>.+$/) &&
-                            !current.id.endsWith('-button')
-                        ) {
-                            return current;
-                        }
-
-                        current = current.parentElement;
-                    }
-
-                    return null;
-                };
-
-                const edgeElement = getClosestEdgeElement(event.target as HTMLElement);
-
-                if (!edgeElement) {
-                    return;
-                }
-
-                const {edges} = useWorkflowDataStore.getState();
-
-                const targetEdge = edges.find((edge) => edge.id === edgeElement.id);
-
-                if (targetEdge) {
-                    handleDropOnWorkflowEdge(targetEdge, droppedNode);
-
-                    return;
-                }
-            }
-        }
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, []);
-
-    let canvasWidth = window.innerWidth - 120;
-
-    if (copilotPanelOpen) {
-        canvasWidth -= 450;
-    }
-
-    if (dataPillPanelOpen) {
-        canvasWidth -= 400;
-    }
-
-    if (projectLeftSidebarOpen) {
-        canvasWidth -= 384;
-    }
-
-    if (rightSidebarOpen) {
-        canvasWidth -= 384;
-    }
-
-    if (workflowNodeDetailsPanelOpen || workflowTestChatPanelOpen) {
-        canvasWidth -= 460;
-    }
-
-    useLayout({
-        canvasWidth: customCanvasWidth || canvasWidth,
+    const {
+        edgeTypes,
+        handleNodeDragStart,
+        handleNodeDragStop,
+        handleNodesChange,
+        handleResetLayout,
+        nodeTypes,
+        onDragOver,
+        onDrop,
+    } = useWorkflowEditorCanvas({
         componentDefinitions,
-        readOnlyWorkflow: readOnlyWorkflow ? workflow : undefined,
+        customCanvasWidth,
+        invalidateWorkflowQueries,
+        projectLeftSidebarOpen,
+        readOnlyWorkflow,
         taskDispatcherDefinitions,
     });
-
-    useEffect(() => {
-        setViewport(
-            {
-                x: 0,
-                y: 0,
-                zoom: 1,
-            },
-            {
-                duration: 500,
-            }
-        );
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [workflow.id]);
 
     return (
         <div className="flex h-full flex-1 flex-col rounded-lg bg-background">
@@ -294,11 +124,13 @@ const WorkflowEditor = ({
                 nodeTypes={nodeTypes}
                 nodes={nodes}
                 nodesConnectable={false}
-                nodesDraggable={false}
+                nodesDraggable
                 onDragOver={onDragOver}
                 onDrop={onDrop}
                 onEdgesChange={onEdgesChange}
-                onNodesChange={onNodesChange}
+                onNodeDragStart={handleNodeDragStart}
+                onNodeDragStop={handleNodeDragStop}
+                onNodesChange={handleNodesChange}
                 panOnDrag
                 panOnScroll
                 proOptions={{hideAttribution: true}}
@@ -320,7 +152,22 @@ const WorkflowEditor = ({
                     className="m-2 mb-3 rounded-md border border-stroke-neutral-secondary bg-background"
                     fitViewOptions={{duration: 500, minZoom: 0.2}}
                     showInteractive={false}
-                />
+                >
+                    <ControlButton
+                        onClick={() => setLayoutDirection(layoutDirection === 'TB' ? 'LR' : 'TB')}
+                        title={layoutDirection === 'TB' ? 'Switch to horizontal layout' : 'Switch to vertical layout'}
+                    >
+                        {layoutDirection === 'TB' ? (
+                            <ArrowRightIcon className="size-3" />
+                        ) : (
+                            <ArrowDownIcon className="size-3" />
+                        )}
+                    </ControlButton>
+
+                    <ControlButton onClick={handleResetLayout} title="Reset layout">
+                        <BrushCleaningIcon className="size-3" />
+                    </ControlButton>
+                </Controls>
             </ReactFlow>
         </div>
     );

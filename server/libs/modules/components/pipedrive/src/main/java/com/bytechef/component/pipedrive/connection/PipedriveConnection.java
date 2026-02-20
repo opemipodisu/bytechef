@@ -24,7 +24,8 @@ import static com.bytechef.component.definition.ComponentDsl.connection;
 import static com.bytechef.component.definition.ComponentDsl.string;
 
 import com.bytechef.component.definition.ComponentDsl;
-import java.util.List;
+import java.util.HashMap;
+import java.util.Map;
 
 /**
  * Provides the component connection definition.
@@ -44,10 +45,40 @@ public class PipedriveConnection {
                     .label("Client Secret")
                     .required(true))
             .authorizationUrl((connectionParameters, context) -> "https://oauth.pipedrive.com/oauth/authorize")
-            .scopes((connection, context) -> List.of("deals:read", "deals:full", "goals:read", "goals:full",
-                "leads:read", "leads:full", "activities:read", "activities:full", "contacts:read", "contacts:full",
-                "admin", "recents:read", "search:read", "mail:read", "mail:full", "products:read", "products:full",
-                "users:read", "base", "phone-integration"))
+            .scopes((connectionParameters, context) -> {
+                Map<String, Boolean> scopeMap = new HashMap<>();
+
+                scopeMap.put("admin", false);
+                scopeMap.put("activities:full", false);
+                scopeMap.put("activities:read", false);
+                scopeMap.put("base", false);
+                scopeMap.put("contact-fields:full", false);
+                scopeMap.put("contacts:full", true);
+                scopeMap.put("contacts:read", true);
+                scopeMap.put("deal-fields:full", false);
+                scopeMap.put("deals:full", true);
+                scopeMap.put("deals:read", true);
+                scopeMap.put("goals:full", false);
+                scopeMap.put("goals:read", false);
+                scopeMap.put("leads:full", true);
+                scopeMap.put("leads:read", true);
+                scopeMap.put("mail:full", false);
+                scopeMap.put("mail:read", false);
+                scopeMap.put("messengers-integration", false);
+                scopeMap.put("phone-integration", false);
+                scopeMap.put("products:full", false);
+                scopeMap.put("products:read", false);
+                scopeMap.put("projects:full", false);
+                scopeMap.put("projects:read", false);
+                scopeMap.put("recents:read", false);
+                scopeMap.put("search:read", false);
+                scopeMap.put("users:read", true);
+                scopeMap.put("video-calls", false);
+                scopeMap.put("webhooks:full", false);
+                scopeMap.put("webhooks:read", false);
+
+                return scopeMap;
+            })
             .tokenUrl((connectionParameters, context) -> "https://oauth.pipedrive.com/oauth/token")
             .refreshUrl((connectionParameters, context) -> "https://oauth.pipedrive.com/oauth/token"));
 

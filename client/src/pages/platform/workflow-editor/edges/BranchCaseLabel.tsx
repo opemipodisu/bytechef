@@ -1,5 +1,6 @@
 import Button from '@/components/Button/Button';
 import {Input} from '@/components/ui/input';
+import {LayoutDirectionType} from '@/shared/constants';
 import {BranchCaseType, NodeDataType} from '@/shared/types';
 import {useQueryClient} from '@tanstack/react-query';
 import {EdgeLabelRenderer} from '@xyflow/react';
@@ -11,12 +12,17 @@ import {useWorkflowEditor} from '../providers/workflowEditorProvider';
 import useWorkflowDataStore from '../stores/useWorkflowDataStore';
 import saveRootTaskDispatcher from '../utils/saveRootTaskDispatcher';
 import {TASK_DISPATCHER_CONFIG} from '../utils/taskDispatcherConfig';
+import computeBranchCaseLabelPosition from './computeBranchCaseLabelPosition';
 
 interface BranchCaseLabelProps {
     caseKey: string | number;
     edgeId: string;
+    hasEdgeButton?: boolean;
+    layoutDirection: LayoutDirectionType;
+    sourceX: number;
     sourceY: number;
     targetX: number;
+    targetY: number;
 }
 
 function parseCaseKeyValue(value: string): string | number {
@@ -33,12 +39,26 @@ function parseCaseKeyValue(value: string): string | number {
     return trimmedValue;
 }
 
-export default function BranchCaseLabel({caseKey, edgeId, sourceY, targetX}: BranchCaseLabelProps) {
+export default function BranchCaseLabel({
+    caseKey,
+    edgeId,
+    hasEdgeButton,
+    layoutDirection,
+    sourceX,
+    sourceY,
+    targetX,
+    targetY,
+}: BranchCaseLabelProps) {
     const [isCaseKeyEditable, setIsCaseKeyEditable] = useState(false);
     const [isDeleteConfirmationVisible, setIsDeleteConfirmationVisible] = useState(false);
     const [caseKeyValue, setCaseKeyValue] = useState(String(caseKey));
 
     const inputRef = useRef<HTMLInputElement>(null);
+
+    const labelPosition = useMemo(
+        () => computeBranchCaseLabelPosition({hasEdgeButton, layoutDirection, sourceX, sourceY, targetX, targetY}),
+        [hasEdgeButton, layoutDirection, sourceX, sourceY, targetX, targetY]
+    );
 
     const {invalidateWorkflowQueries} = useWorkflowEditor();
 
@@ -194,7 +214,7 @@ export default function BranchCaseLabel({caseKey, edgeId, sourceY, targetX}: Bra
                 style={{
                     pointerEvents: 'all',
                     position: 'absolute',
-                    transform: `translate(${targetX}px, ${sourceY}px) translate(-50%, -50%)`,
+                    transform: `translate(${labelPosition.x}px, ${labelPosition.y}px) translate(-50%, -50%)`,
                 }}
             >
                 {isDefaultCase && <span className="p-1 text-xs">default</span>}

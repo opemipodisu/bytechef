@@ -18,16 +18,18 @@ package com.bytechef.component.slack.action;
 
 import static com.bytechef.component.definition.ComponentDsl.ModifiableActionDefinition;
 import static com.bytechef.component.definition.ComponentDsl.action;
+import static com.bytechef.component.definition.ComponentDsl.dateTime;
 import static com.bytechef.component.definition.ComponentDsl.outputSchema;
 import static com.bytechef.component.definition.ComponentDsl.string;
 import static com.bytechef.component.slack.constant.SlackConstants.CHANNEL;
 import static com.bytechef.component.slack.constant.SlackConstants.CHAT_POST_MESSAGE_RESPONSE_PROPERTY;
+import static com.bytechef.component.slack.constant.SlackConstants.POST_AT;
 import static com.bytechef.component.slack.constant.SlackConstants.TEXT;
 import static com.bytechef.component.slack.constant.SlackConstants.TEXT_PROPERTY;
-import static com.bytechef.component.slack.util.SlackUtils.sendMessage;
+import static com.bytechef.component.slack.util.SlackSendMessageUtils.sendMessage;
 
-import com.bytechef.component.definition.ActionContext;
 import com.bytechef.component.definition.ActionDefinition.OptionsFunction;
+import com.bytechef.component.definition.Context;
 import com.bytechef.component.definition.Parameters;
 import com.bytechef.component.slack.util.SlackUtils;
 
@@ -48,18 +50,24 @@ public class SlackSendDirectMessageAction {
                 .description("ID of the user to send the direct message to.")
                 .options((OptionsFunction<String>) SlackUtils::getUserIdOptions)
                 .required(true),
+            dateTime(POST_AT)
+                .label("Post at")
+                .description("Date and time when the message should be sent.")
+                .required(false),
             TEXT_PROPERTY)
         .output(outputSchema(CHAT_POST_MESSAGE_RESPONSE_PROPERTY))
+        .help("", "https://docs.bytechef.io/reference/components/slack_v1#send-direct-message")
         .perform(SlackSendDirectMessageAction::perform);
 
     private SlackSendDirectMessageAction() {
     }
 
-    protected static Object perform(
-        Parameters inputParameters, Parameters connectionParameters, ActionContext actionContext) {
-
+    public static Object perform(Parameters inputParameters, Parameters connectionParameters, Context context) {
         return sendMessage(
-            inputParameters.getRequiredString(CHANNEL), inputParameters.getRequiredString(TEXT), null, actionContext);
+            inputParameters.getRequiredString(CHANNEL),
+            inputParameters.getRequiredString(TEXT),
+            inputParameters.getLocalDateTime(POST_AT),
+            null,
+            context);
     }
-
 }

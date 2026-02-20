@@ -223,7 +223,51 @@ const WorkflowCodeEditorSheet = ({
                             <Button icon={<SquareIcon />} onClick={handleStopClick} size="icon" variant="destructive" />
                         )}
 
+<<<<<<< HEAD
                         <SheetCloseButton />
+=======
+                    <div className="flex min-h-0 flex-1">
+                        <ResizablePanelGroup
+                            className="flex-1 rounded-md bg-surface-neutral-primary"
+                            orientation="vertical"
+                        >
+                            <ResizablePanel defaultSize={750}>
+                                <Suspense fallback={<MonacoEditorLoader />}>
+                                    <MonacoEditor
+                                        className="size-full"
+                                        defaultLanguage={workflow.format?.toLowerCase() ?? 'json'}
+                                        onChange={(value) => handleDefinitionChange(value as string)}
+                                        onMount={(editor) => editor.focus()}
+                                        options={{
+                                            folding: true,
+                                            foldingStrategy: 'indentation',
+                                        }}
+                                        value={definition}
+                                    />
+                                </Suspense>
+                            </ResizablePanel>
+
+                            <ResizableHandle className="bg-muted" />
+
+                            <ResizablePanel defaultSize={500}>
+                                {workflowIsRunning ? (
+                                    <div className="flex items-center gap-x-1 p-3">
+                                        <span className="flex animate-spin text-gray-400">
+                                            <RefreshCwIcon className="size-4" />
+                                        </span>
+
+                                        <span className="text-muted-foreground">Workflow is running...</span>
+                                    </div>
+                                ) : (
+                                    <WorkflowExecutionsTestOutput
+                                        resizablePanelSize={400}
+                                        workflowIsRunning={workflowIsRunning}
+                                        workflowTestExecution={workflowTestExecution}
+                                    />
+                                )}
+                            </ResizablePanel>
+                        </ResizablePanelGroup>
+>>>>>>> upstream/master
                     </div>
                 </SheetHeader>
 
